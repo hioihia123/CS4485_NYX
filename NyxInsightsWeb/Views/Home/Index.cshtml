@@ -1152,6 +1152,107 @@
             </div>
         </div>
 
+        <div id="googlePredictionPanel" class="nyx-sync-card" hidden>
+
+            <div class="nyx-sync-heading">
+                <span class="nyx-sync-symbol" aria-hidden="true">
+                    <svg width="23" height="23" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3v18" />
+                        <path d="M3 12h18" />
+                        <circle cx="12" cy="12" r="9" />
+                    </svg>
+                </span>
+
+                <h3>Generate Health Prediction</h3>
+            </div>
+
+            <p class="nyx-muted">
+                Your Fitbit data will be retrieved automatically. Enter your
+                current survey stress score to generate your prediction.
+            </p>
+
+            <div class="nyx-sync-controls">
+
+                <div class="nyx-sync-date">
+                    <label for="googlePredictionDate">
+                        Prediction date
+                    </label>
+
+                    <input id="googlePredictionDate"
+                        type="date" />
+                </div>
+
+                <div class="nyx-sync-date">
+                    <label for="surveyStressScore">
+                        Survey stress score
+                    </label>
+
+                    <input id="surveyStressScore"
+                        type="number"
+                        min="0"
+                        max="5"
+                        step="0.1"
+                        placeholder="5"
+                        required />
+                </div>
+
+                <button id="googlePredictButton"
+                        type="button"
+                        class="nyx-sync-button">
+
+                    <span id="googlePredictButtonLabel">
+                        Generate Prediction
+                    </span>
+
+                </button>
+
+            </div>
+
+            <div id="googlePredictionFeedback"
+                class="nyx-sync-feedback"
+                role="status"
+                aria-live="polite"
+                hidden>
+            </div>
+
+            <div id="googlePredictionResults"
+                class="nyx-score-grid"
+                hidden
+                style="margin-top: 20px;">
+
+                <div class="nyx-score">
+                    <div class="nyx-score-label">
+                        Estimated Stress Score
+                    </div>
+
+                    <div id="googleStressScore"
+                        class="nyx-score-value">
+                        --
+                    </div>
+                </div>
+
+                <div class="nyx-score">
+                    <div class="nyx-score-label">
+                        Next-Night Sleep Efficiency
+                    </div>
+
+                    <div id="googleSleepScore"
+                        class="nyx-score-value">
+                        --
+                    </div>
+                </div>
+
+                 <div id="googleExplanation"
+                    class="nyx-explanation"
+                    style="grid-column: 1 / -1; margin-top: 20px;">
+                </div>
+
+            </div>
+
+        </div>
+
     </section>
 
     <section id="resultsSection"
@@ -1501,6 +1602,7 @@
         const status = document.getElementById("googleHealthStatus");
         const actions = document.getElementById("googleHealthConnectActions");
         const syncPanel = document.getElementById("googleHealthSyncPanel");
+        const predictionPanel = document.getElementById("googlePredictionPanel");
         const link = document.getElementById("googleHealthConnectLink");
         const label = link ? link.querySelector("span") : null;
 
@@ -1511,6 +1613,7 @@
         status.textContent = "Checking Google Health connection...";
         actions.hidden = true;
         if (syncPanel) syncPanel.hidden = true;
+        if (predictionPanel) predictionPanel.hidden = true;
 
         try {
             const response = await fetch("/googlehealth/status", {
@@ -1537,6 +1640,7 @@
             if (data.connected) {
                 status.classList.add("is-connected");
                 if (syncPanel) syncPanel.hidden = false;
+                if (predictionPanel) predictionPanel.hidden = false;
                 status.textContent = data.accessTokenExpired
                     ? "Google Health connected. Your access token will be renewed automatically when you request health data."
                     : "Google Health connected";
@@ -1563,6 +1667,15 @@
     const googleSyncFeedback = document.getElementById("googleSyncFeedback");
     const googleSyncResults = document.getElementById("googleSyncResults");
 
+    const googlePredictButton = document.getElementById("googlePredictButton");
+    const googlePredictionDate = document.getElementById("googlePredictionDate");
+    const surveyStressScore = document.getElementById("surveyStressScore");
+    const googlePredictionFeedback = document.getElementById("googlePredictionFeedback");
+
+    const googlePredictionResults = document.getElementById("googlePredictionResults");
+    const googleStressScore = document.getElementById("googleStressScore");
+    const googleSleepScore = document.getElementById("googleSleepScore");
+
     function currentLocalDate() {
         const now = new Date();
         const year = now.getFullYear();
@@ -1574,6 +1687,11 @@
     if (googleSyncDate) {
         googleSyncDate.value = currentLocalDate();
         googleSyncDate.max = currentLocalDate();
+    }
+
+    if (googlePredictionDate) {
+        googlePredictionDate.value = currentLocalDate();
+        googlePredictionDate.max = currentLocalDate();
     }
 
     async function syncGoogleSteps() {
@@ -1671,6 +1789,187 @@
             googleSyncButton.disabled = false;
             googleSyncButton.classList.remove("is-loading");
             document.getElementById("googleSyncButtonLabel").textContent = "Sync Health Data";
+        }
+    }
+
+    if (googlePredictButton) {
+        googlePredictButton.addEventListener(
+            "click",
+            generateGooglePrediction
+        );
+    }
+
+    async function generateGooglePrediction() {
+        if (!googlePredictButton ||
+            !googlePredictionDate ||
+            !surveyStressScore ||
+            !googlePredictionFeedback) {
+            return;
+        }
+
+        const date = googlePredictionDate.value;
+        const stressScore = Number(surveyStressScore.value);
+
+        if (!date || date > currentLocalDate()) {
+            googlePredictionFeedback.hidden = false;
+            googlePredictionFeedback.classList.add("is-error");
+            googlePredictionFeedback.textContent =
+                "Select a valid prediction date that is not in the future.";
+            return;
+        }
+
+        if (!Number.isFinite(stressScore) ||
+            stressScore < 0 ||
+            stressScore > 5) {
+            googlePredictionFeedback.hidden = false;
+            googlePredictionFeedback.classList.add("is-error");
+            googlePredictionFeedback.textContent =
+                "Enter a stress score between 0 and 5.";
+            return;
+        }
+
+        googlePredictButton.disabled = true;
+        googlePredictButton.classList.add("is-loading");
+
+        const buttonLabel = document.getElementById("googlePredictButtonLabel");
+        if (buttonLabel) {
+            buttonLabel.textContent = "Generating...";
+        }
+
+        googlePredictionFeedback.hidden = false;
+        googlePredictionFeedback.classList.remove("is-error");
+        googlePredictionFeedback.textContent =
+            "Retrieving your Fitbit data and generating your prediction...";
+
+        try {
+            const response = await fetch("/googlehealth/predict", {
+                method: "POST",
+                credentials: "same-origin",
+                cache: "no-store",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                body: JSON.stringify({
+                    stress_score: stressScore,
+                    date: date,
+                    time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone
+                })
+            });
+
+            const raw = await response.text();
+
+            let data;
+            try {
+                data = JSON.parse(raw);
+            } catch {
+                data = null;
+            }
+
+            if (!response.ok) {
+                if (response.status === 401) {
+                    await loadGoogleHealthStatus();
+                    throw new Error(
+                        "Your NYX session has expired. Please sign in again."
+                    );
+                }
+
+                throw new Error(
+                    (data && data.error) ||
+                    `Prediction request failed (HTTP ${response.status}).`
+                );
+            }
+
+            if (!data || !data.prediction) {
+                throw new Error("Unexpected response from the prediction endpoint.");
+            }
+
+            const prediction = data.prediction;
+
+            console.log("Google Health prediction:", prediction);
+            console.log("Prediction warnings:", data.warnings);
+
+            googlePredictionFeedback.classList.remove("is-error");
+            googlePredictionFeedback.textContent =
+                "Prediction generated successfully.";
+
+            const predictedStress =
+                prediction.predictions?.stress_score;
+
+            const predictedSleep =
+                prediction.predictions?.sleep_efficiency_next_night;
+
+            if (googleStressScore && predictedStress != null) {
+                googleStressScore.textContent =
+                    Number(predictedStress).toFixed(2);
+            }
+
+            if (googleSleepScore && predictedSleep != null) {
+                googleSleepScore.textContent =
+                    `${Number(predictedSleep).toFixed(2)}%`;
+            }
+
+            if (googlePredictionResults) {
+                googlePredictionResults.hidden = false;
+            }
+
+            console.log("Predicted stress score:", predictedStress);
+            console.log("Predicted sleep efficiency:", predictedSleep);
+
+            const stressScoreElement = document.getElementById("stressScore");
+            const sleepScoreElement = document.getElementById("sleepScore");
+            const resultsSection = document.getElementById("resultsSection");
+
+            console.log("Stress element found:", !!stressScoreElement);
+            console.log("Sleep element found:", !!sleepScoreElement);
+            console.log("Results section found:", !!resultsSection);
+
+
+            if (stressScoreElement && predictedStress != null) {
+                stressScoreElement.textContent =
+                    Number(predictedStress).toFixed(2);
+            }
+
+            if (sleepScoreElement && predictedSleep != null) {
+                sleepScoreElement.textContent =
+                    `${Number(predictedSleep).toFixed(2)}%`;
+            }
+
+            if (resultsSection) {
+                resultsSection.hidden = false;
+                resultsSection.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
+            }
+
+            const explanationElement =
+                document.getElementById("googleExplanation");
+
+            if (explanationElement) {
+                const explanation =
+                    data.explanation ||
+                    prediction.explanation;
+
+                if (explanation) {
+                    explanationElement.textContent = explanation;
+                }
+            }
+
+        } catch (error) {
+            console.error("Google Health prediction failed:", error);
+
+            googlePredictionFeedback.hidden = false;
+            googlePredictionFeedback.classList.add("is-error");
+            googlePredictionFeedback.textContent =
+                error.message || "Unable to generate prediction.";
+        } finally {
+            googlePredictButton.disabled = false;
+            googlePredictButton.classList.remove("is-loading");
+
+            if (buttonLabel) {
+                buttonLabel.textContent = "Generate Prediction";
+            }
         }
     }
 

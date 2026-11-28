@@ -18,12 +18,13 @@ using Microsoft.Extensions.Configuration;
 using NyxInsightsWeb.Data;
 using NyxInsightsWeb.Models;
 using NyxInsightsWeb.Services;
+using Microsoft.AspNetCore.Identity;
 
 namespace NyxInsightsWeb.Controllers
 {
     [Authorize]
     [Route("googlehealth")]
-    public class GoogleHealthController : Controller
+    public partial class GoogleHealthController : Controller
     {
         private readonly GoogleHealthAuthService _authService;
         private readonly IHttpClientFactory _httpClientFactory;
@@ -31,6 +32,10 @@ namespace NyxInsightsWeb.Controllers
         private readonly IDataProtector _tokenProtector;
         private readonly IConfiguration _configuration;
         private readonly GoogleHealthDataService _dataService;
+        private readonly AzureMlPredictionService _predictionService;
+        private readonly UserManager<IdentityUser> _userManager;
+        private readonly FoundryAgentService _foundryAgentService;
+        
 
         public GoogleHealthController(
             GoogleHealthAuthService authService,
@@ -38,13 +43,19 @@ namespace NyxInsightsWeb.Controllers
             ApplicationDbContext dbContext,
             IDataProtectionProvider dataProtectionProvider,
             IConfiguration configuration,
-            GoogleHealthDataService dataService)
+            GoogleHealthDataService dataService,
+            AzureMlPredictionService predictionService,
+            UserManager<IdentityUser> userManager,
+            FoundryAgentService foundryAgentService)
         {
             _authService = authService;
             _httpClientFactory = httpClientFactory;
             _dbContext = dbContext;
             _configuration = configuration;
             _dataService = dataService; 
+            _predictionService = predictionService;
+            _userManager = userManager;
+            _foundryAgentService = foundryAgentService;
             _tokenProtector = dataProtectionProvider.CreateProtector(
                 "NyxInsights.GoogleHealthTokens.v1");
         }
@@ -1753,5 +1764,245 @@ namespace NyxInsightsWeb.Controllers
             }
         }
 
+        [HttpGet("test-predict")]
+        public async Task<IActionResult> TestPredict(
+            [FromQuery] string? date, [FromQuery] string? tz, CancellationToken ct)
+        {
+            if (!DateOnly.TryParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture,
+                    DateTimeStyles.None, out var predictionDate))
+                return BadRequest("Use a valid date in YYYY-MM-DD format.");
+
+            TimeZoneInfo zone;
+            try { zone = TimeZoneInfo.FindSystemTimeZoneById(string.IsNullOrWhiteSpace(tz) ? "America/Chicago" : tz); }
+            catch (Exception ex) when (ex is TimeZoneNotFoundException or InvalidTimeZoneException)
+            { return BadRequest("Unknown time zone."); }
+
+            var (_, token, error) = await GetValidAccessTokenAsync();
+            if (error != null) return error;
+
+            try
+            {
+                var built = await _dataService.BuildModelRequestAsync(token!, predictionDate, zone, null, 30, ct);
+                using JsonDocument result = await _predictionService.PredictAsync(built.Request);
+                return Content(
+                    JsonSerializer.Serialize(new { warnings = built.Warnings, prediction = result.RootElement }),
+                    "application/json");
+            }
+            catch (GoogleHealthApiException ex)
+            {
+                return StatusCode(ex.StatusCode, new { error = ex.Message });
+            }
+            catch (TaskCanceledException) when (!ct.IsCancellationRequested)
+            {
+                return StatusCode(504, "The prediction service timed out. It may be starting up. Try again.");
+            }
+            catch (HttpRequestException)
+            {
+                return StatusCode(502, "Could not reach the prediction service.");
+            }
+        }
+
+        [HttpPost("predict")]
+        public async Task<IActionResult> Predict(
+            [FromBody] StressCheckInRequest request,
+            CancellationToken ct)
+        {
+            if (request == null)
+                return BadRequest("Request body is required.");
+
+            if (request.StressScore < 0 || request.StressScore > 5)
+                return BadRequest("Stress score must be between 0 and 5.");
+
+            if (!DateOnly.TryParseExact(
+                    request.Date,
+                    "yyyy-MM-dd",
+                    CultureInfo.InvariantCulture,
+                    DateTimeStyles.None,
+                    out var predictionDate))
+            {
+                predictionDate = DateOnly.FromDateTime(DateTime.Now);
+            }
+
+            TimeZoneInfo zone;
+            try
+            {
+                zone = TimeZoneInfo.FindSystemTimeZoneById(
+                    string.IsNullOrWhiteSpace(request.TimeZone)
+                        ? "America/Chicago"
+                        : request.TimeZone);
+            }
+            catch (Exception ex) when (
+                ex is TimeZoneNotFoundException or InvalidTimeZoneException)
+            {
+                return BadRequest("Unknown time zone.");
+            }
+
+            var (_, token, error) = await GetValidAccessTokenAsync();
+            if (error != null)
+                return error;
+
+            try
+            {
+                var surveyScores = new Dictionary<DateOnly, double>
+                {
+                    [predictionDate] = request.StressScore
+                };
+
+                var built = await _dataService.BuildModelRequestAsync(
+                    token!,
+                    predictionDate,
+                    zone,
+                    surveyScores,
+                    30,
+                    ct);
+
+                using JsonDocument result =
+                    await _predictionService.PredictAsync(built.Request);
+                
+                
+
+                var current = built.Request.InputData.Current;
+                var daily = current.Daily;
+
+                double stressScore = 0;
+                double sleepEfficiencyNextNight = 0;
+
+                if (result.RootElement.TryGetProperty("predictions", out var predictionsElement))
+                {
+                    if (predictionsElement.TryGetProperty("stress_score", out var stressElement))
+                    {
+                        stressScore = GetDouble(stressElement);
+                    }
+
+                    if (predictionsElement.TryGetProperty(
+                            "sleep_efficiency_next_night",
+                            out var sleepElement))
+                    {
+                        sleepEfficiencyNextNight = GetDouble(sleepElement);
+                    }
+                }
+
+               string predictionJson = result.RootElement.GetRawText();
+
+                string prompt = $"""
+                    You are the Nyx Insights wellness dashboard assistant.
+
+                    Explain this Azure Machine Learning prediction
+                    in simple, concise language.
+
+                    Prediction JSON:
+
+                    {predictionJson}
+
+                    Explain:
+                    - predicted stress score
+                    - predicted next-night sleep efficiency
+                    - at most three important feature contributions
+
+                    Rules:
+                    - Do not diagnose medical conditions.
+                    - Do not invent measurements.
+                    - Do not claim causation.
+                    - Use the Azure ML JSON as the source of truth.
+                    - State that the results are experimental predictions.
+                    - Keep the response concise.
+                    """;
+
+                string explanation;
+
+                try
+                {
+                    explanation =
+                        await _foundryAgentService.GetExplanationAsync(prompt);
+                }
+                catch (Exception ex)
+                {
+                    explanation =
+                        "AI explanation failed: " + ex.Message;
+                }
+
+                var user = await _userManager.GetUserAsync(User);
+
+                if (user == null)
+                    return Unauthorized();
+
+                var record = new HealthPrediction
+                {
+                    UserId = user.Id,
+                    CreatedAt = DateTime.UtcNow,
+
+                    Bpm = daily.Bpm ?? 0,
+                    MindfulnessSession = daily.MindfulnessSession.HasValue
+                        ? (daily.MindfulnessSession.Value ? 1 : 0)
+                        : 0,
+                    ExertionPointsPercentage = daily.ExertionPointsPercentage ?? 0,
+
+                    VeryActiveMinutes = daily.VeryActiveMinutes ?? 0,
+                    ModeratelyActiveMinutes = daily.ModeratelyActiveMinutes ?? 0,
+                    LightlyActiveMinutes = daily.LightlyActiveMinutes ?? 0,
+                    SedentaryMinutes = daily.SedentaryMinutes ?? 0,
+
+                    MinutesInDefaultZone1 = daily.Zone1 ?? 0,
+                    MinutesInDefaultZone2 = daily.Zone2 ?? 0,
+                    MinutesInDefaultZone3 = daily.Zone3 ?? 0,
+
+                    Steps = daily.Steps ?? 0,
+                    Calories = daily.Calories ?? 0,
+
+                    StressScore = stressScore,
+                    SleepEfficiencyNextNight = sleepEfficiencyNextNight,
+                    AiExplanation = explanation
+                };
+
+                _dbContext.HealthPredictions.Add(record);
+                await _dbContext.SaveChangesAsync(ct);
+
+                return Content(
+                    JsonSerializer.Serialize(new
+                    {
+                        warnings = built.Warnings,
+                        prediction = result.RootElement,
+                        explanation = explanation
+                    }),
+                    "application/json");
+            }
+            catch (GoogleHealthApiException ex)
+            {
+                return StatusCode(ex.StatusCode, new { error = ex.Message });
+            }
+            catch (TaskCanceledException) when (!ct.IsCancellationRequested)
+            {
+                return StatusCode(
+                    504,
+                    "The prediction service timed out. It may be starting up. Try again.");
+            }
+            catch (HttpRequestException)
+            {
+                return StatusCode(
+                    502,
+                    "Could not reach the prediction service.");
+            }
+        }
+
+        private static double GetDouble(JsonElement element)
+        {
+            if (element.ValueKind == JsonValueKind.Number &&
+                element.TryGetDouble(out double number))
+            {
+                return number;
+            }
+
+            if (element.ValueKind == JsonValueKind.String &&
+                double.TryParse(
+                    element.GetString(),
+                    NumberStyles.Float,
+                    CultureInfo.InvariantCulture,
+                    out double parsed))
+            {
+                return parsed;
+            }
+
+            return 0;
+        }
     }
 }

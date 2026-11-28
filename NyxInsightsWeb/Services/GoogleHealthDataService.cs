@@ -78,6 +78,12 @@ namespace NyxInsightsWeb.Services
             warnings.AddRange(hourlyWarnings);
 
             DayRecord current = daily.Days[^1];
+            if (surveyScores != null &&
+                surveyScores.TryGetValue(predictionDate, out double currentScore))
+            {
+                current.SurveyStressScore = currentScore;
+            }
+
             if (hours.Count > 0)
                 current.Hourly = hours;
 
