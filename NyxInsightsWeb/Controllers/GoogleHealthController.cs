@@ -1810,8 +1810,8 @@ namespace NyxInsightsWeb.Controllers
             if (request == null)
                 return BadRequest("Request body is required.");
 
-            if (request.StressScore < 0 || request.StressScore > 5)
-                return BadRequest("Stress score must be between 0 and 5.");
+            if (request.StressScore < 1 || request.StressScore > 5)
+                return BadRequest("Stress score must be between 1 and 5.");
 
             if (!DateOnly.TryParseExact(
                     request.Date,
@@ -1820,7 +1820,7 @@ namespace NyxInsightsWeb.Controllers
                     DateTimeStyles.None,
                     out var predictionDate))
             {
-                predictionDate = DateOnly.FromDateTime(DateTime.Now);
+                return BadRequest(new{error = "Prediction date must use YYYY-MM-DD format."});
             }
 
             TimeZoneInfo zone;
@@ -1837,16 +1837,71 @@ namespace NyxInsightsWeb.Controllers
                 return BadRequest("Unknown time zone.");
             }
 
+	    DateOnly today = DateOnly.FromDateTime(
+    TimeZoneInfo.ConvertTimeFromUtc(
+        DateTime.UtcNow,
+        zone));
+
+	    if (predictionDate > today){
+    		return BadRequest(new {error = "The prediction date cannot be in the future."});
+	    }
+
+	    string? userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+	    if (string.IsNullOrWhiteSpace(userId)){
+    		return Unauthorized();
+	    }
+
             var (_, token, error) = await GetValidAccessTokenAsync();
             if (error != null)
                 return error;
 
             try
             {
-                var surveyScores = new Dictionary<DateOnly, double>
-                {
-                    [predictionDate] = request.StressScore
-                };
+                
+		/*  Find the user's survey for this date. */
+
+		var existingSurvey = await _dbContext.StressSurveyEntries.FirstOrDefaultAsync(entry => entry.UserId == userId &&  entry.Date == predictionDate,ct);
+
+
+		/*  Insert or update the survey. */
+
+		if (existingSurvey == null){
+    			var newSurvey = new StressSurveyEntry {
+       				UserId = userId,
+        			Date = predictionDate,
+        			Score = request.StressScore,
+        			CreatedAt = DateTime.UtcNow
+			};
+
+  			 _dbContext.StressSurveyEntries.Add(newSurvey);
+		}
+		else{
+		    existingSurvey.Score = request.StressScore;
+		    existingSurvey.UpdatedAt = DateTime.UtcNow;
+		}
+
+
+		/*Save the actual survey score. */
+
+		await _dbContext.SaveChangesAsync(ct);
+
+
+		/* Retrieve the previous 30 days of surveys. */
+
+		DateOnly historyStart = predictionDate.AddDays(-30);
+
+		Dictionary<DateOnly, double> surveyScores =
+    await _dbContext.StressSurveyEntries
+        	.AsNoTracking()
+        	.Where(entry =>entry.UserId == userId &&
+            		entry.Date >= historyStart &&
+            		entry.Date < predictionDate)
+        	.ToDictionaryAsync(
+            		entry => entry.Date,
+           		entry => entry.Score,
+           		ct);
+
 
                 var built = await _dataService.BuildModelRequestAsync(
                     token!,
