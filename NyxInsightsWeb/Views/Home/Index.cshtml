@@ -801,15 +801,25 @@
     <section class="nyx-card" id="nyx-manual-panel" role="tabpanel"
              aria-labelledby="nyx-manual-tab" tabindex="0">
 
-        <h2>Analyze Your Health Data</h2>
-
-        <p class="nyx-muted">
-            Enter the 12 features expected by the prediction model.
-            Your analysis will automatically be saved to your account.
-        </p>
+        <h2>Analyze Health Data Manually</h2>
 
         <form id="predictionForm"
               onsubmit="return false;">
+
+            <div class="nyx-section-title">
+                Prediction Date
+            </div>
+
+            <div class="nyx-form-grid">
+                <div class="nyx-field">
+                    <label for="manualPredictionDate">Measurement Date</label>
+                    <input id="manualPredictionDate"
+                           name="date"
+                           type="date"
+                           required />
+                    <small>Select the date of your health measurements.</small>
+                </div>
+            </div>
 
             <div class="nyx-section-title">
                 Heart Rate & Wellness
@@ -826,7 +836,7 @@
                     <input id="bpm"
                            name="bpm"
                            type="number"
-                           min="0"
+                           min="0.01"
                            max="300"
                            step="any"
                            placeholder="80"
@@ -846,9 +856,11 @@
                            name="mindfulness_session"
                            type="number"
                            min="0"
-                           step="any"
+                           max="1"
+                           step="1"
                            placeholder="0"
                            required />
+                    <small>0 = No session, 1 = Completed session</small>
 
                 </div>
 
@@ -871,6 +883,23 @@
 
                 </div>
 
+            </div>
+
+            <div class="nyx-section-title">
+                Sleep Measurements
+            </div>
+
+            <div class="nyx-form-grid">
+                <div class="nyx-field">
+                    <label for="sleep_efficiency">Recorded Sleep Efficiency (%)</label>
+                    <input id="sleep_efficiency"
+                           name="sleep_efficiency"
+                           type="number"
+                           min="0"
+                           max="100"
+                           step="any"
+                           placeholder="93" />
+                </div>
             </div>
 
             <div class="nyx-section-title">
@@ -948,7 +977,7 @@
                     <input name="steps"
                            type="number"
                            min="0"
-                           step="any"
+                           step="1"
                            placeholder="7389"
                            required />
 
@@ -1684,6 +1713,12 @@
         return `${year}-${month}-${day}`;
     }
 
+    const manualPredictionDate = document.getElementById("manualPredictionDate");
+    if (manualPredictionDate) {
+        manualPredictionDate.value = currentLocalDate();
+        manualPredictionDate.max = currentLocalDate();
+    }
+
     if (googleSyncDate) {
         googleSyncDate.value = currentLocalDate();
         googleSyncDate.max = currentLocalDate();
@@ -2076,40 +2111,30 @@
 
         try
         {
-            // Convert form inputs into JSON numeric features.
-            const formData =
-                new FormData(
-                    predictionForm);
+            // Keep dates as strings and omit unavailable optional measurements.
+            const formData = new FormData(predictionForm);
+            const features = {
+                time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone
+            };
 
-            const features =
-                {};
-
-            for (const [name, value]
-                of formData.entries())
-            {
-                const numericValue =
-                    Number(value);
-
-                if (!Number.isFinite(
-                        numericValue))
-                {
-                    throw new Error(
-                        `Invalid value entered for ${name}.`);
+            for (const [name, value] of formData.entries()) {
+                if (name === "date") {
+                    features[name] = String(value);
+                    continue;
                 }
 
-                features[name] =
-                    numericValue;
+                if (String(value).trim() === "") {
+                    continue;
+                }
+
+                const numericValue = Number(value);
+                if (!Number.isFinite(numericValue)) {
+                    throw new Error(`Invalid value entered for ${name}.`);
+                }
+                features[name] = numericValue;
             }
 
-            console.log(
-                "Prediction request:",
-                features);
-
-            // ASP.NET endpoint:
-            //
-            // Azure ML
-            // → Foundry
-            // → PostgreSQL
+            // ASP.NET converts these fields into the typed V16 request.
             const response =
                 await fetch(
                     "/api/predictions/predict-and-explain",
@@ -2134,10 +2159,6 @@
             console.log(
                 "Prediction status:",
                 response.status);
-
-            console.log(
-                "Prediction response:",
-                responseText);
 
             let data;
 
