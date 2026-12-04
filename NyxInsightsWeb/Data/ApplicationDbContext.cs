@@ -23,6 +23,9 @@ namespace NyxInsightsWeb.Data
         {
             base.OnModelCreating(builder);
 
+            builder.Entity<HealthPrediction>()
+                .HasIndex(x => new { x.UserId, x.CreatedAt });
+
             builder.Entity<ConnectedHealthAccount>()
                 .HasOne<IdentityUser>()
                 .WithMany()

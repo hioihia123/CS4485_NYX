@@ -134,39 +134,10 @@ namespace NyxInsightsWeb.Controllers
 
 
 
-                if (!root.TryGetProperty(
-                        "predictions",
-                        out JsonElement predictions))
+                if (!PredictionStorage.IsValid(root))
                 {
-                    throw new InvalidOperationException(
-                        "Azure ML response did not contain predictions.");
+                    return StatusCode(502, new { error = "The V16 service returned an incomplete or invalid prediction." });
                 }
-
-
-                if (!predictions.TryGetProperty(
-                        "stress_score",
-                        out JsonElement stressElement))
-                {
-                    throw new InvalidOperationException(
-                        "Azure ML response did not contain stress_score.");
-                }
-
-
-                if (!predictions.TryGetProperty(
-                        "sleep_efficiency_next_night",
-                        out JsonElement sleepElement))
-                {
-                    throw new InvalidOperationException(
-                        "Azure ML response did not contain " +
-                        "sleep_efficiency_next_night.");
-                }
-
-
-                double stressScore =
-                    stressElement.GetDouble();
-
-                double sleepScore =
-                    sleepElement.GetDouble();
 
 
                 // Ask Azure Foundry for explanation.
@@ -237,84 +208,9 @@ namespace NyxInsightsWeb.Controllers
 
                 // Build database row.
 
-                var record =
-                    new HealthPrediction
-                    {
-                        UserId =
-                            userId,
-
-                        CreatedAt =
-                            DateTime.UtcNow,
-
-                        Bpm =
-                            GetDouble(
-                                features,
-                                "bpm"),
-
-                        MindfulnessSession =
-                            GetDouble(
-                                features,
-                                "mindfulness_session"),
-
-                        ExertionPointsPercentage =
-                            GetDouble(
-                                features,
-                                "exertion_points_percentage"),
-
-                        VeryActiveMinutes =
-                            GetDouble(
-                                features,
-                                "very_active_minutes"),
-
-                        ModeratelyActiveMinutes =
-                            GetDouble(
-                                features,
-                                "moderately_active_minutes"),
-
-                        LightlyActiveMinutes =
-                            GetDouble(
-                                features,
-                                "lightly_active_minutes"),
-
-                        SedentaryMinutes =
-                            GetDouble(
-                                features,
-                                "sedentary_minutes"),
-
-                        MinutesInDefaultZone1 =
-                            GetDouble(
-                                features,
-                                "minutes_in_default_zone_1"),
-
-                        MinutesInDefaultZone2 =
-                            GetDouble(
-                                features,
-                                "minutes_in_default_zone_2"),
-
-                        MinutesInDefaultZone3 =
-                            GetDouble(
-                                features,
-                                "minutes_in_default_zone_3"),
-
-                        Steps =
-                            GetDouble(
-                                features,
-                                "steps"),
-
-                        Calories =
-                            GetDouble(
-                                features,
-                                "calories"),
-
-                        StressScore =
-                            stressScore,
-
-                        SleepEfficiencyNextNight =
-                            sleepScore,
-
-                        AiExplanation =
-                            explanation
-                    };
+                var record = PredictionStorage.Create(
+                    userId, "Manual Entry", modelRequest.InputData.Current,
+                    root, explanation);
 
 
                 // Save to PostgreSQL.
@@ -400,6 +296,7 @@ namespace NyxInsightsWeb.Controllers
         // GET /api/predictions/history
 
         [HttpGet("history")]
+        [ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
         public async Task<IActionResult> GetHistory()
         {
             string? userId =
@@ -417,18 +314,25 @@ namespace NyxInsightsWeb.Controllers
 
             var history =
                 await _db.HealthPredictions
-
+                    .AsNoTracking()
                     .Where(x =>
                         x.UserId == userId)
 
-                    .OrderByDescending(x =>
-                        x.CreatedAt)
+                    .OrderByDescending(x => x.CreatedAt)
+                    .ThenByDescending(x => x.Id)
 
                     .Select(x => new
                     {
                         x.Id,
 
                         x.CreatedAt,
+                        x.MeasurementDate,
+                        x.InputSource,
+                        x.ModelVersion,
+                        x.ObservedSleepEfficiency,
+                        x.AnomalyDetectionJson,
+                        x.InputSummaryJson,
+                        x.SelectedInputsJson,
 
                         x.Bpm,
 

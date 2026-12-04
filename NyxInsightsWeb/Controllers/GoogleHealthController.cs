@@ -1919,25 +1919,12 @@ namespace NyxInsightsWeb.Controllers
                 var current = built.Request.InputData.Current;
                 var daily = current.Daily;
 
-                double stressScore = 0;
-                double sleepEfficiencyNextNight = 0;
-
-                if (result.RootElement.TryGetProperty("predictions", out var predictionsElement))
+                if (!PredictionStorage.IsValid(result.RootElement))
                 {
-                    if (predictionsElement.TryGetProperty("stress_score", out var stressElement))
-                    {
-                        stressScore = GetDouble(stressElement);
-                    }
-
-                    if (predictionsElement.TryGetProperty(
-                            "sleep_efficiency_next_night",
-                            out var sleepElement))
-                    {
-                        sleepEfficiencyNextNight = GetDouble(sleepElement);
-                    }
+                    return StatusCode(502, new { error = "The V16 service returned an incomplete or invalid prediction." });
                 }
 
-               string predictionJson = result.RootElement.GetRawText();
+                string predictionJson = result.RootElement.GetRawText();
 
                 string prompt = $"""
                     You are the Nyx Insights wellness dashboard assistant.
@@ -1981,33 +1968,9 @@ namespace NyxInsightsWeb.Controllers
                 if (user == null)
                     return Unauthorized();
 
-                var record = new HealthPrediction
-                {
-                    UserId = user.Id,
-                    CreatedAt = DateTime.UtcNow,
-
-                    Bpm = daily.Bpm ?? 0,
-                    MindfulnessSession = daily.MindfulnessSession.HasValue
-                        ? (daily.MindfulnessSession.Value ? 1 : 0)
-                        : 0,
-                    ExertionPointsPercentage = daily.ExertionPointsPercentage ?? 0,
-
-                    VeryActiveMinutes = daily.VeryActiveMinutes ?? 0,
-                    ModeratelyActiveMinutes = daily.ModeratelyActiveMinutes ?? 0,
-                    LightlyActiveMinutes = daily.LightlyActiveMinutes ?? 0,
-                    SedentaryMinutes = daily.SedentaryMinutes ?? 0,
-
-                    MinutesInDefaultZone1 = daily.Zone1 ?? 0,
-                    MinutesInDefaultZone2 = daily.Zone2 ?? 0,
-                    MinutesInDefaultZone3 = daily.Zone3 ?? 0,
-
-                    Steps = daily.Steps ?? 0,
-                    Calories = daily.Calories ?? 0,
-
-                    StressScore = stressScore,
-                    SleepEfficiencyNextNight = sleepEfficiencyNextNight,
-                    AiExplanation = explanation
-                };
+                var record = PredictionStorage.Create(
+                    user.Id, "Google Health", built.Request.InputData.Current,
+                    result.RootElement, explanation);
 
                 _dbContext.HealthPredictions.Add(record);
                 await _dbContext.SaveChangesAsync(ct);

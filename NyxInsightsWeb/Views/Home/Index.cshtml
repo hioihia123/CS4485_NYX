@@ -4,6 +4,8 @@
 
 <link rel="stylesheet" href="~/css/nyx-anomaly.css" asp-append-version="true" />
 
+<link rel="stylesheet" href="~/css/nyx-wearable.css" asp-append-version="true" />
+
 <style>
     :root {
         --nyx-bg: #f5f7fb;
@@ -1099,15 +1101,6 @@
              aria-labelledby="nyx-google-tab" tabindex="0" hidden>
         <h2>Google Health</h2>
 
-        <div class="nyx-google-info">
-            <h3>How it works</h3>
-            <ol>
-                <li>Connect your Google account and approve access to your health data.</li>
-                <li>Nyx saves the authorized connection to your account.</li>
-                <li>Use the sync button to retrieve available step records.</li>
-            </ol>
-        </div>
-
         <div id="googleHealthStatus"
              class="nyx-google-status"
              role="status"
@@ -1167,20 +1160,7 @@
             <div id="googleSyncFeedback" class="nyx-sync-feedback" role="status"
                  aria-live="polite" hidden></div>
 
-            <div id="googleSyncResults" class="nyx-sync-results" hidden>
-                <h3 style="font-size:16px; margin:0">Retrieved step records</h3>
-                <div class="nyx-sync-summary">
-                    <div class="nyx-sync-stat">Days with data<strong id="googleDaysWithData">—</strong></div>
-                    <div class="nyx-sync-stat">Latest steps<strong id="googleLatestSteps">—</strong></div>
-                    <div class="nyx-sync-stat">Recorded total<strong id="googleTotalSteps">—</strong></div>
-                </div>
-                <div class="nyx-sync-table-wrap">
-                    <table class="nyx-sync-table">
-                        <thead><tr><th>Date</th><th>Steps</th></tr></thead>
-                        <tbody id="googleSyncRows"></tbody>
-                    </table>
-                </div>
-            </div>
+            <div id="googleSyncResults" class="nyx-sync-results" hidden></div>
         </div>
 
         <div id="googlePredictionPanel" class="nyx-sync-card" hidden>
@@ -1375,6 +1355,7 @@
              style="display: none;">
 
         <h2>Health Trends</h2>
+        <p class="nyx-muted">Latest saved prediction above; charts show the latest prediction for each measurement day, up to 30 calendar days. Activity values are the inputs saved with those predictions.</p>
 
         <div class="nyx-kpi-grid">
 
@@ -1593,12 +1574,15 @@
                 <thead>
 
                     <tr>
-                        <th>Date</th>
+                        <th>Measurement date</th>
+                        <th>Saved at</th>
+                        <th>Source</th>
                         <th>BPM</th>
                         <th>Steps</th>
                         <th>Calories</th>
-                        <th>Stress</th>
-                        <th>Sleep Efficiency</th>
+                        <th>Observed sleep</th>
+                        <th>Predicted stress</th>
+                        <th>Predicted next-night sleep</th>
                     </tr>
 
                 </thead>
@@ -1615,6 +1599,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="~/js/nyx-wearable.js" asp-append-version="true"></script>
 <script src="~/js/nyx-anomaly.js" asp-append-version="true"></script>
 
 <script>
@@ -1681,13 +1666,13 @@
                 if (syncPanel) syncPanel.hidden = false;
                 if (predictionPanel) predictionPanel.hidden = false;
                 status.textContent = data.accessTokenExpired
-                    ? "Google Health connected. Your access token will be renewed automatically when you request health data."
+                    ? "Google Health connected for limited time."
                     : "Google Health connected";
                 return;
             }
 
             status.textContent = data.needsReconnect
-                ? "Your previous Google Health authorization needs to be renewed."
+                ? "Previous Google Health authorization needs to be renewed."
                 : "Google Health is not connected to this NYX account yet.";
 
             label.textContent = data.needsReconnect
@@ -1740,101 +1725,7 @@
     }
 
     async function syncGoogleSteps() {
-        if (!googleSyncButton || !googleSyncDate || !googleSyncFeedback || !googleSyncResults)
-            return;
-
-        const date = googleSyncDate.value;
-        if (!date || date > currentLocalDate()) {
-            googleSyncFeedback.hidden = false;
-            googleSyncFeedback.classList.add("is-error");
-            googleSyncFeedback.textContent = "Select a valid date that is not in the future.";
-            return;
-        }
-
-        const csrfToken = document.querySelector(
-            '#googleHealthSyncPanel input[name="__RequestVerificationToken"]');
-        if (!csrfToken) {
-            googleSyncFeedback.hidden = false;
-            googleSyncFeedback.classList.add("is-error");
-            googleSyncFeedback.textContent = "Security token missing. Reload the dashboard and retry.";
-            return;
-        }
-
-        googleSyncButton.disabled = true;
-        googleSyncButton.classList.add("is-loading");
-        document.getElementById("googleSyncButtonLabel").textContent = "Syncing...";
-        googleSyncResults.hidden = true;
-        googleSyncFeedback.hidden = false;
-        googleSyncFeedback.classList.remove("is-error");
-        googleSyncFeedback.textContent = "Retrieving available records from Google Health...";
-
-        try {
-            const response = await fetch(
-                `/googlehealth/sync-steps?endDate=${encodeURIComponent(date)}`, {
-                method: "POST",
-                credentials: "same-origin",
-                cache: "no-store",
-                headers: {
-                    "Accept": "application/json",
-                    "RequestVerificationToken": csrfToken.value
-                }
-            });
-            const raw = await response.text();
-            let data;
-            try { data = JSON.parse(raw); } catch { data = null; }
-
-            if (!response.ok) {
-                if (response.status === 401) {
-                    await loadGoogleHealthStatus();
-                    throw new Error("Your Google Health authorization needs renewal. Reconnect with Google.");
-                }
-                throw new Error((data && data.error) ||
-                    `Google Health synchronization failed (HTTP ${response.status}).`);
-            }
-            if (!data || !Array.isArray(data.history))
-                throw new Error("Unexpected response from the synchronization endpoint.");
-
-            document.getElementById("googleDaysWithData").textContent =
-                `${data.daysWithData} / ${data.daysRequested}`;
-            document.getElementById("googleLatestSteps").textContent =
-                data.latestSteps == null ? "No data" :
-                Number(data.latestSteps).toLocaleString();
-            document.getElementById("googleTotalSteps").textContent =
-                Number(data.totalSteps).toLocaleString();
-
-            const rows = document.getElementById("googleSyncRows");
-            rows.replaceChildren();
-            for (const item of [...data.history].reverse()) {
-                const tr = document.createElement("tr");
-                const dayCell = document.createElement("td");
-                const stepsCell = document.createElement("td");
-                dayCell.textContent = item.date;
-                stepsCell.textContent = Number(item.steps).toLocaleString();
-                tr.append(dayCell, stepsCell);
-                rows.appendChild(tr);
-            }
-            if (data.history.length === 0) {
-                const tr = document.createElement("tr");
-                const cell = document.createElement("td");
-                cell.colSpan = 2;
-                cell.textContent = "No step measurements were returned for this date range.";
-                tr.appendChild(cell);
-                rows.appendChild(tr);
-            }
-
-            googleSyncFeedback.textContent =
-                `Sync complete. ${data.daysWithData} day(s) contained step records; ` +
-                `${data.missingDates.length} day(s) had no available records.`;
-            googleSyncResults.hidden = false;
-            await loadGoogleHealthStatus();
-        } catch (error) {
-            googleSyncFeedback.classList.add("is-error");
-            googleSyncFeedback.textContent = error.message || "Synchronization failed.";
-        } finally {
-            googleSyncButton.disabled = false;
-            googleSyncButton.classList.remove("is-loading");
-            document.getElementById("googleSyncButtonLabel").textContent = "Sync Health Data";
-        }
+        await window.NyxWearable.sync();
     }
 
     if (googlePredictButton) {
@@ -2001,6 +1892,7 @@
                     explanationElement.textContent = explanation;
                 }
             }
+            await loadHistory();
 
         } catch (error) {
             console.error("Google Health prediction failed:", error);
@@ -2292,271 +2184,131 @@
         }
     }
 
-    async function loadHistory()
-    {
-        const historyStatus =
-            document.getElementById(
-                "historyStatus");
-
-        const historyTableWrap =
-            document.getElementById(
-                "historyTableWrap");
-
-        const historyBody =
-            document.getElementById(
-                "historyBody");
-
-        historyStatus.textContent =
-            "Loading prediction history...";
-
-        try
-        {
-            const response =
-                await fetch(
-                    "/api/predictions/history",
-                    {
-                        method:
-                            "GET",
-
-                        headers:
-                        {
-                            "Accept":
-                                "application/json"
-                        }
-                    });
-
-            const responseText =
-                await response.text();
-
-            console.log(
-                "History HTTP status:",
-                response.status);
-
-            console.log(
-                "History response:",
-                responseText);
-
-            if (!response.ok)
-            {
-                throw new Error(
-                    `History request failed: HTTP ${response.status}`);
-            }
-
-            const history =
-                JSON.parse(
-                    responseText);
-
-            historyBody.replaceChildren();
-
-            if (!history ||
-                history.length === 0)
-            {
-                historyStatus.textContent =
-                    "No saved predictions yet.";
-
-                historyTableWrap.hidden =
-                    true;
-
-                trendsSection.style.display =
-                    "none";
-
+    // Phase 6: missing measurements remain null; never coerce null into zero.
+    const nyxNumber = value => typeof value === "number" && Number.isFinite(value) ? value : null;
+    const nyxFormat = (value, decimals = 0, suffix = "") =>
+        nyxNumber(value) === null ? "N/A" : value.toLocaleString(undefined, {
+            minimumFractionDigits: decimals, maximumFractionDigits: decimals
+        }) + suffix;
+    const nyxVerified = row => typeof row?.measurementDate === "string" &&
+        /^\d{4}-\d{2}-\d{2}$/.test(row.measurementDate) &&
+        typeof row.modelVersion === "string" && !!row.modelVersion &&
+        nyxNumber(row.stressScore) !== null && row.stressScore >= 1 && row.stressScore <= 5 &&
+        nyxNumber(row.sleepEfficiencyNextNight) !== null && row.sleepEfficiencyNextNight >= 0 && row.sleepEfficiencyNextNight <= 100;
+    function nyxRestoreAnomaly(row) {
+        const section = document.getElementById("nyxAnomalySection");
+        if (section) section.hidden = true;
+        if (!nyxVerified(row) || !row.anomalyDetectionJson ||
+            typeof window.renderAnomalyDetection !== "function") return;
+        try {
+            window.renderAnomalyDetection({
+                model_version: row.modelVersion,
+                predictions: {stress_score: row.stressScore, sleep_efficiency_next_night: row.sleepEfficiencyNextNight},
+                anomaly_detection: JSON.parse(row.anomalyDetectionJson),
+                input_summary: row.inputSummaryJson ? JSON.parse(row.inputSummaryJson) : null,
+                selected_inputs: row.selectedInputsJson ? JSON.parse(row.selectedInputsJson) : null
+            }, {source: row.inputSource, date: row.measurementDate});
+        } catch (_) {
+            if (section) section.hidden = true;
+        }
+    }
+    // Each chart point is the latest saved prediction for that measurement day.
+    // Keep a calendar-day axis (30 days ending at the most recent measurement date).
+    function nyxDailySeries(history) {
+        const byDate = new Map();
+        for (const row of history) {
+            if (nyxVerified(row) && !byDate.has(row.measurementDate))
+                byDate.set(row.measurementDate, row);
+        }
+        const dates = [...byDate.keys()].sort();
+        if (!dates.length) return [];
+        const end = new Date(dates.at(-1) + "T00:00:00Z");
+        const start = new Date(end);
+        start.setUTCDate(start.getUTCDate() - 29);
+        const first = new Date(dates[0] + "T00:00:00Z");
+        if (first > start) start.setTime(first.getTime());
+        const rows = [];
+        for (let day = new Date(start); day <= end; day.setUTCDate(day.getUTCDate() + 1)) {
+            const date = day.toISOString().slice(0, 10);
+            rows.push(byDate.get(date) ?? {measurementDate: date});
+        }
+        return rows;
+    }
+    let nyxHistoryRequest = 0;
+    async function loadHistory() {
+        const request = ++nyxHistoryRequest;
+        const status = document.getElementById("historyStatus");
+        const wrap = document.getElementById("historyTableWrap");
+        const body = document.getElementById("historyBody");
+        status.textContent = "Loading prediction history...";
+        try {
+            const response = await fetch("/api/predictions/history", {
+                credentials: "same-origin", cache: "no-store", headers: {Accept: "application/json"}
+            });
+            if (!response.ok || response.redirected) throw new Error("History request failed");
+            const history = await response.json();
+            if (!Array.isArray(history)) throw new Error("Unexpected history format");
+            if (request !== nyxHistoryRequest) return;
+            body.replaceChildren();
+            if (!history.length) {
+                status.textContent = "No saved predictions yet.";
+                wrap.hidden = true;
+                trendsSection.style.display = "none";
                 destroyCharts();
-
+                nyxRestoreAnomaly(null);
                 return;
             }
-
-            historyStatus.textContent =
-                `${history.length} saved prediction(s)`;
-
-            historyTableWrap.hidden =
-                false;
-
-            // History endpoint currently returns newest first.
-
-            for (const item of history)
-            {
-                const row =
-                    document.createElement(
-                        "tr");
-
-                appendCell(
-                    row,
-                    formatTableDate(
-                        item.createdAt));
-
-                appendCell(
-                    row,
-                    formatWholeNumber(
-                        item.bpm));
-
-                appendCell(
-                    row,
-                    formatWholeNumber(
-                        item.steps));
-
-                appendCell(
-                    row,
-                    formatWholeNumber(
-                        item.calories));
-
-                appendCell(
-                    row,
-                    Number(
-                        item.stressScore
-                    ).toFixed(2));
-
-                appendCell(
-                    row,
-                    Number(
-                        item.sleepEfficiencyNextNight
-                    ).toFixed(2) + "%");
-
-                historyBody.appendChild(
-                    row);
+            status.textContent = `${history.length} saved prediction(s). Legacy records are retained but excluded from the dated V16 charts.`;
+            wrap.hidden = false;
+            for (const item of history) {
+                const row = document.createElement("tr");
+                const valid = nyxVerified(item);
+                appendCell(row, item.measurementDate ?? "N/A");
+                appendCell(row, formatTableDate(item.createdAt));
+                appendCell(row, item.inputSource ?? "Legacy / unknown");
+                appendCell(row, valid ? nyxFormat(item.bpm, 1) : "N/A");
+                appendCell(row, valid ? nyxFormat(item.steps) : "N/A");
+                appendCell(row, valid ? nyxFormat(item.calories, 1) : "N/A");
+                appendCell(row, valid ? nyxFormat(item.observedSleepEfficiency, 1, "%") : "N/A");
+                appendCell(row, valid ? nyxFormat(item.stressScore, 2) : "N/A");
+                appendCell(row, valid ? nyxFormat(item.sleepEfficiencyNextNight, 2, "%") : "N/A");
+                body.appendChild(row);
             }
-
-            renderTrendCharts(
-                history);
-        }
-        catch (error)
-        {
-            console.error(
-                "History error:",
-                error);
-
-            historyStatus.textContent =
-                "Could not load prediction history.";
-
-            historyTableWrap.hidden =
-                true;
-
-            trendsSection.style.display =
-                "none";
+            nyxRestoreAnomaly(history[0]);
+            renderTrendCharts(history);
+        } catch (_) {
+            if (request !== nyxHistoryRequest) return;
+            status.textContent = "Could not load prediction history. Refresh to retry.";
+            wrap.hidden = true;
+            trendsSection.style.display = "none";
+            destroyCharts();
+            // Keep any immediately rendered successful prediction visible.
         }
     }
 
     function renderTrendCharts(history)
     {
-        if (!history ||
-            history.length === 0)
-        {
-            trendsSection.style.display =
-                "none";
-
-            return;
-        }
-
-        if (typeof Chart === "undefined")
-        {
-            console.error(
-                "Chart.js did not load.");
-
-            return;
-        }
-
-        trendsSection.style.display =
-            "block";
-
-        // Database returns newest first.
-        //
-        // Charts should visually move:
-        //
-        // Oldest to newest
-        const chronological =
-            [...history].sort(
-                (a, b) =>
-                    new Date(
-                        a.createdAt) -
-                    new Date(
-                        b.createdAt)
-            );
-
-        const latest =
-            chronological[
-                chronological.length - 1];
-
-        const latestAiExplanation =
- 	    document.getElementById( "latestAiExplanation");
-
-	if (latest.aiExplanation && latest.aiExplanation.trim() !== ""){
-    		latestAiExplanation.textContent = latest.aiExplanation;
-	}
-	else{
-    		latestAiExplanation.textContent ="No AI explanation was saved for the latest prediction.";
-	}
-
-        document
-            .getElementById(
-                "latestStress")
-            .textContent =
-
-            Number(
-                latest.stressScore
-            ).toFixed(2);
-
-        document
-            .getElementById(
-                "latestSleep")
-            .textContent =
-
-            Number(
-                latest.sleepEfficiencyNextNight
-            ).toFixed(1) + "%";
-
-        document
-            .getElementById(
-                "latestSteps")
-            .textContent =
-
-            Number(
-                latest.steps
-            ).toLocaleString();
-
-        document
-            .getElementById(
-                "latestBpm")
-            .textContent =
-
-            Number(
-                latest.bpm
-            ).toFixed(0);
-
-        const labels =
-            chronological.map(
-                item =>
-                    formatChartDate(
-                        item.createdAt)
-            );
-
-        const stressValues =
-            chronological.map(
-                item =>
-                    Number(
-                        item.stressScore)
-            );
-
-        const sleepValues =
-            chronological.map(
-                item =>
-                    Number(
-                        item.sleepEfficiencyNextNight)
-            );
-
-        const stepValues =
-            chronological.map(
-                item =>
-                    Number(
-                        item.steps)
-            );
-
-        const bpmValues =
-            chronological.map(
-                item =>
-                    Number(
-                        item.bpm)
-            );
-
+        const latest = history[0];
+        const chronological = nyxDailySeries(history);
         destroyCharts();
+        if (!chronological.length) {
+            trendsSection.style.display = "none";
+            return;
+        }
+        trendsSection.style.display = "block";
+        const valid = nyxVerified(latest);
+        document.getElementById("latestAiExplanation").textContent =
+            valid && latest.aiExplanation?.trim() ? latest.aiExplanation : "No verified AI explanation for the latest saved prediction.";
+        document.getElementById("latestStress").textContent = valid ? nyxFormat(latest.stressScore, 2) : "N/A";
+        document.getElementById("latestSleep").textContent = valid ? nyxFormat(latest.sleepEfficiencyNextNight, 1, "%") : "N/A";
+        document.getElementById("latestSteps").textContent = valid ? nyxFormat(latest.steps) : "N/A";
+        document.getElementById("latestBpm").textContent = valid ? nyxFormat(latest.bpm, 1) : "N/A";
+        if (typeof Chart === "undefined") return;
+        const labels = chronological.map(item => item.measurementDate);
+        const stressValues = chronological.map(item => nyxNumber(item.stressScore));
+        const sleepValues = chronological.map(item => nyxNumber(item.sleepEfficiencyNextNight));
+        const stepValues = chronological.map(item => nyxNumber(item.steps));
+        const bpmValues = chronological.map(item => nyxNumber(item.bpm));
 
         const stressCanvas =
             document.getElementById(
@@ -2600,8 +2352,8 @@
                                 label:
                                     "Stress score",
 
-                                data:
-                                    stressValues,
+                                data: stressValues,
+                                spanGaps: false,
 
                                 borderColor:
                                     "#5968c4",
@@ -2683,8 +2435,8 @@
                                 label:
                                     "Sleep efficiency",
 
-                                data:
-                                    sleepValues,
+                                data: sleepValues,
+                                spanGaps: false,
 
                                 borderColor:
                                     "#2d9c82",
@@ -2810,8 +2562,8 @@
                                 label:
                                     "Steps",
 
-                                data:
-                                    stepValues,
+                                data: stepValues,
+                                spanGaps: false,
 
                                 yAxisID:
                                     "ySteps",
@@ -2848,8 +2600,8 @@
                                 label:
                                     "Heart Rate (BPM)",
 
-                                data:
-                                    bpmValues,
+                                data: bpmValues,
+                                spanGaps: false,
 
                                 yAxisID:
                                     "yBpm",

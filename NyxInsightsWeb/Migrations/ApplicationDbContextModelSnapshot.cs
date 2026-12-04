@@ -275,43 +275,64 @@ namespace NyxInsightsWeb.Migrations
                     b.Property<string>("AiExplanation")
                         .HasColumnType("text");
 
-                    b.Property<double>("Bpm")
+                    b.Property<string>("AnomalyDetectionJson")
+                        .HasColumnType("text");
+
+                    b.Property<double?>("Bpm")
                         .HasColumnType("double precision");
 
-                    b.Property<double>("Calories")
+                    b.Property<double?>("Calories")
                         .HasColumnType("double precision");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<double>("ExertionPointsPercentage")
+                    b.Property<double?>("ExertionPointsPercentage")
                         .HasColumnType("double precision");
 
-                    b.Property<double>("LightlyActiveMinutes")
+                    b.Property<string>("InputSource")
+                        .HasColumnType("text");
+
+                    b.Property<string>("InputSummaryJson")
+                        .HasColumnType("text");
+
+                    b.Property<double?>("LightlyActiveMinutes")
                         .HasColumnType("double precision");
 
-                    b.Property<double>("MindfulnessSession")
+                    b.Property<DateOnly?>("MeasurementDate")
+                        .HasColumnType("date");
+
+                    b.Property<double?>("MindfulnessSession")
                         .HasColumnType("double precision");
 
-                    b.Property<double>("MinutesInDefaultZone1")
+                    b.Property<double?>("MinutesInDefaultZone1")
                         .HasColumnType("double precision");
 
-                    b.Property<double>("MinutesInDefaultZone2")
+                    b.Property<double?>("MinutesInDefaultZone2")
                         .HasColumnType("double precision");
 
-                    b.Property<double>("MinutesInDefaultZone3")
+                    b.Property<double?>("MinutesInDefaultZone3")
                         .HasColumnType("double precision");
 
-                    b.Property<double>("ModeratelyActiveMinutes")
+                    b.Property<string>("ModelVersion")
+                        .HasColumnType("text");
+
+                    b.Property<double?>("ModeratelyActiveMinutes")
                         .HasColumnType("double precision");
 
-                    b.Property<double>("SedentaryMinutes")
+                    b.Property<double?>("ObservedSleepEfficiency")
                         .HasColumnType("double precision");
+
+                    b.Property<double?>("SedentaryMinutes")
+                        .HasColumnType("double precision");
+
+                    b.Property<string>("SelectedInputsJson")
+                        .HasColumnType("text");
 
                     b.Property<double>("SleepEfficiencyNextNight")
                         .HasColumnType("double precision");
 
-                    b.Property<double>("Steps")
+                    b.Property<double?>("Steps")
                         .HasColumnType("double precision");
 
                     b.Property<double>("StressScore")
@@ -321,10 +342,12 @@ namespace NyxInsightsWeb.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<double>("VeryActiveMinutes")
+                    b.Property<double?>("VeryActiveMinutes")
                         .HasColumnType("double precision");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("UserId", "CreatedAt");
 
                     b.ToTable("HealthPredictions");
                 });
