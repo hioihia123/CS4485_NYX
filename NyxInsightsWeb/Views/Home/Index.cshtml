@@ -2,6 +2,8 @@
     ViewData["Title"] = "Nyx Insights Dashboard";
 }
 
+<link rel="stylesheet" href="~/css/nyx-anomaly.css" asp-append-version="true" />
+
 <style>
     :root {
         --nyx-bg: #f5f7fb;
@@ -1361,6 +1363,13 @@
 
     </section>
 
+    <section id="nyxAnomalySection" class="nyx-card" hidden
+             aria-labelledby="nyxAnomalyHeading">
+        <h2 id="nyxAnomalyHeading">Health Anomaly Detection</h2>
+        <p class="nyx-muted" id="nyxAnomalyMeta" aria-live="polite"></p>
+        <div id="nyxAnomalyContent"></div>
+    </section>
+
     <section id="trendsSection"
              class="nyx-card"
              style="display: none;">
@@ -1606,6 +1615,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="~/js/nyx-anomaly.js" asp-append-version="true"></script>
 
 <script>
     const manualTab = document.getElementById("nyx-manual-tab");
@@ -1920,6 +1930,7 @@
             }
 
             const prediction = data.prediction;
+            renderAnomalyDetection(prediction, { source: "Google Health", date });
 
             console.log("Google Health prediction:", prediction);
             console.log("Prediction warnings:", data.warnings);
@@ -2226,6 +2237,8 @@
 
                 data.explanation ??
                 "No explanation was returned.";
+
+            renderAnomalyDetection(predictionResult, { source: "Manual Entry", date: features.date });
 
             displayPerformance(
                 predictionResult
