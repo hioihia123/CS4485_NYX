@@ -33,6 +33,8 @@ builder.Services.AddSession(options =>
     options.Cookie.IsEssential = true;
 });
 
+
+
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
@@ -54,7 +56,7 @@ app.UseSession();
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
-
+    
 app.MapControllers();
 app.MapRazorPages();
 app.Run();

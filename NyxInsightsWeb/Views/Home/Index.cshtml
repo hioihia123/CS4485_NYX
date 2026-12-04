@@ -6,8 +6,284 @@
     ViewData["Title"] = "Nyx Insights Dashboard";
 }
 
+    .nyx-input-tabs {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+    }
 
-<div class="nyx-dashboard">
+    .nyx-mode-tab {
+        border: 1px solid var(--nyx-border);
+        border-radius: 10px;
+        background: var(--nyx-card);
+        color: var(--nyx-muted);
+        padding: 12px 20px;
+        font: inherit;
+        font-weight: 650;
+        cursor: pointer;
+    }
+
+    .nyx-mode-tab:hover {
+        background: #f1f4ff;
+    }
+
+    .nyx-mode-tab[aria-selected="true"] {
+        background: var(--nyx-primary);
+        border-color: var(--nyx-primary);
+        color: #fff;
+    }
+
+    .nyx-mode-tab:focus-visible,
+    .nyx-google-connect:focus-visible {
+        outline: 3px solid #93c5fd;
+        outline-offset: 3px;
+    }
+
+    #nyx-manual-panel[hidden],
+    #nyx-google-panel[hidden] {
+        display: none !important;
+    }
+
+    .nyx-google-info {
+        margin-top: 22px;
+        padding: 18px 20px;
+        border: 1px solid var(--nyx-border);
+        border-radius: 12px;
+        background: #f8faff;
+    }
+
+    .nyx-google-info h3 {
+        margin: 0 0 12px;
+        font-size: 16px;
+    }
+
+    .nyx-google-info ol {
+        margin: 0;
+        padding-left: 21px;
+        color: var(--nyx-muted);
+        line-height: 1.8;
+    }
+
+    .nyx-google-connect {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        min-height: 50px;
+        padding: 12px 20px;
+        background: #ffffff;
+        border: 1px solid #dadce0;
+        border-radius: 10px;
+        color: #202124;
+        font-size: 15px;
+        font-weight: 650;
+        line-height: 1.2;
+        text-decoration: none;
+        box-shadow: 0 2px 5px rgba(23, 32, 51, 0.07);
+    }
+
+    .nyx-google-connect svg {
+        width: 22px;
+        height: 22px;
+        flex-shrink: 0;
+    }
+
+    .nyx-google-connect:hover {
+        background: #f8faff;
+        border-color: #b9c5e0;
+        color: #202124;
+        text-decoration: none;
+        box-shadow: 0 4px 12px rgba(23, 32, 51, 0.10);
+    }
+
+    .nyx-google-connect:active {
+        transform: translateY(0);
+    }
+
+    .nyx-google-note {
+        margin-top: 18px;
+        font-size: 13px;
+    }
+
+    .nyx-google-status {
+        margin-top: 22px;
+        padding: 13px 16px;
+        border: 1px solid var(--nyx-border);
+        border-radius: 10px;
+        background: #f8faff;
+        color: var(--nyx-muted);
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .nyx-google-status.is-connected {
+        background: #effaf5;
+        border-color: #b9e3d0;
+        color: #166b4d;
+    }
+
+    .nyx-google-actions[hidden] {
+        display: none !important;
+    }
+
+    .nyx-sync-card {
+        margin-top: 24px;
+        padding: 22px;
+        border-radius: 16px;
+        border: 1px solid #dbe3f5;
+        background: linear-gradient(150deg, #ffffff 0%, #f6f8ff 100%);
+    }
+
+    .nyx-sync-heading {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+
+    .nyx-sync-symbol {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 44px;
+        width: 44px;
+        border-radius: 13px;
+        background: #e9eeff;
+        color: #405ad1;
+    }
+
+    .nyx-sync-heading h3 {
+        font-size: 17px;
+        margin: 0;
+        font-weight: 750;
+    }
+
+    .nyx-sync-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        align-items: end;
+    }
+
+    .nyx-sync-date {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        flex: 0 0 auto;
+    }
+
+    .nyx-sync-date label {
+        font-size: 13px;
+        font-weight: 650;
+        color: #43516a;
+    }
+
+    .nyx-sync-date input {
+        border: 1px solid #cfd8ea;
+        border-radius: 10px;
+        padding: 12px 13px;
+        font: inherit;
+        font-size: 14px;
+        background: white;
+        color: #172033;
+    }
+
+    .nyx-sync-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        min-height: 48px;
+        padding: 12px 21px;
+        border: 1px solid rgba(79, 103, 217, 0.46);
+        border-radius: 12px;
+        background: rgba(79, 103, 217, 0.045);
+        color: #3c55bd;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 1.2;
+        cursor: pointer;
+        box-shadow: 0 3px 12px rgba(41, 62, 145, 0.06);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        transition: background 0.2s ease, border-color 0.2s ease,
+                    color 0.2s ease, box-shadow 0.2s ease,
+                    transform 0.2s ease;
+    }
+
+    .nyx-sync-button svg {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+    }
+
+    .nyx-sync-button:hover:not(:disabled) {
+        background: rgba(79, 103, 217, 0.14);
+        border-color: #5870d7;
+        color: #3048b3;
+        box-shadow: 0 8px 22px rgba(61, 81, 173, 0.13);
+        transform: translateY(-1px);
+    }
+
+    .nyx-sync-button:active:not(:disabled) {
+        background: rgba(79, 103, 217, 0.20);
+        transform: translateY(0);
+        box-shadow: 0 2px 8px rgba(61, 81, 173, 0.08);
+    }
+
+    .nyx-sync-button:disabled {
+        cursor: progress;
+        opacity: 0.68;
+        transform: none;
+        box-shadow: none;
+    }
+
+    .nyx-sync-button:focus-visible,
+    .nyx-sync-date input:focus-visible {
+        outline: 3px solid rgba(79, 103, 217, 0.35);
+        outline-offset: 3px;
+    }
+
+    .nyx-sync-button.is-loading svg {
+        animation: nyx-spin 0.9s linear infinite;
+    }
+
+    @@keyframes nyx-spin {
+        to { transform: rotate(360deg); }
+    }
+
+    @@media (prefers-reduced-motion: reduce) {
+        .nyx-sync-button {
+            transition: none;
+        }
+
+        .nyx-sync-button.is-loading svg {
+            animation: none;
+        }
+    }
+
+    .nyx-sync-feedback {
+        margin-top: 16px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        font-size: 13px;
+        line-height: 1.6;
+        background: #ecf2ff;
+        color: #334a91;
+    }
+
+    .nyx-sync-feedback.is-error {
+        background: #fff4f2;
+        color: #a3291b;
+    }
+
+    .nyx-sync-results {
+        border-top: 1px solid #e3e8f3;
+        margin-top: 19px;
+        padding-top: 17px;
+    }
 
     <div class="nyx-input-tabs" role="tablist" aria-label="Health input method">
         <button type="button" id="nyx-manual-tab" class="nyx-mode-tab"
@@ -328,8 +604,8 @@
                     <svg width="23" height="23" viewBox="0 0 24 24" fill="none"
                          stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
                          stroke-linejoin="round">
-                        <path d="M20 16.5v2.2A2.3 2.3 0 0 1 17.7 21H6.3A2.3 2.3 0 0 1 4 18.7v-2.2" />
-                        <path d="M12 3v13m0 0-4.5-4.5M12 16l4.5-4.5" />
+                        <path d="M20 16.5v2.2A2.3 2.3 0 0 1 17.7 21H6.3A2.3 2.3 0 0 1 4 18.7v-2.2"/>
+                        <path d="M12 3v13m0 0-4.5-4.5M12 16l4.5-4.5"/>
                     </svg>
                 </span>
                 <h3>Sync Google Health data</h3>
@@ -346,10 +622,10 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
                          stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                          aria-hidden="true">
-                        <path d="M20 11a8 8 0 0 0-14-5L4 8" />
-                        <path d="M4 4v4h4" />
-                        <path d="M4 13a8 8 0 0 0 14 5l2-2" />
-                        <path d="M20 20v-4h-4" />
+                        <path d="M20 11a8 8 0 0 0-14-5L4 8"/>
+                        <path d="M4 4v4h4"/>
+                        <path d="M4 13a8 8 0 0 0 14 5l2-2"/>
+                        <path d="M20 20v-4h-4"/>
                     </svg>
                     <span id="googleSyncButtonLabel">Sync Health Data</span>
                 </button>
@@ -372,6 +648,107 @@
                     </table>
                 </div>
             </div>
+        </div>
+
+        <div id="googlePredictionPanel" class="nyx-sync-card" hidden>
+
+            <div class="nyx-sync-heading">
+                <span class="nyx-sync-symbol" aria-hidden="true">
+                    <svg width="23" height="23" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3v18" />
+                        <path d="M3 12h18" />
+                        <circle cx="12" cy="12" r="9" />
+                    </svg>
+                </span>
+
+                <h3>Generate Health Prediction</h3>
+            </div>
+
+            <p class="nyx-muted">
+                Your Fitbit data will be retrieved automatically. Enter your
+                current survey stress score to generate your prediction.
+            </p>
+
+            <div class="nyx-sync-controls">
+
+                <div class="nyx-sync-date">
+                    <label for="googlePredictionDate">
+                        Prediction date
+                    </label>
+
+                    <input id="googlePredictionDate"
+                        type="date" />
+                </div>
+
+                <div class="nyx-sync-date">
+                    <label for="surveyStressScore">
+                        Survey stress score
+                    </label>
+
+                    <input id="surveyStressScore"
+                        type="number"
+                        min="0"
+                        max="5"
+                        step="0.1"
+                        placeholder="5"
+                        required />
+                </div>
+
+                <button id="googlePredictButton"
+                        type="button"
+                        class="nyx-sync-button">
+
+                    <span id="googlePredictButtonLabel">
+                        Generate Prediction
+                    </span>
+
+                </button>
+
+            </div>
+
+            <div id="googlePredictionFeedback"
+                class="nyx-sync-feedback"
+                role="status"
+                aria-live="polite"
+                hidden>
+            </div>
+
+            <div id="googlePredictionResults"
+                class="nyx-score-grid"
+                hidden
+                style="margin-top: 20px;">
+
+                <div class="nyx-score">
+                    <div class="nyx-score-label">
+                        Estimated Stress Score
+                    </div>
+
+                    <div id="googleStressScore"
+                        class="nyx-score-value">
+                        --
+                    </div>
+                </div>
+
+                <div class="nyx-score">
+                    <div class="nyx-score-label">
+                        Next-Night Sleep Efficiency
+                    </div>
+
+                    <div id="googleSleepScore"
+                        class="nyx-score-value">
+                        --
+                    </div>
+                </div>
+
+                 <div id="googleExplanation"
+                    class="nyx-explanation"
+                    style="grid-column: 1 / -1; margin-top: 20px;">
+                </div>
+
+            </div>
+
         </div>
 
     </section>
@@ -565,8 +942,6 @@
 
             </div>
 
-        </div>
-
         <div class="nyx-chart-grid">
 
             <div class="nyx-chart-card">
@@ -697,109 +1072,9 @@
 
 </div>
 
-
-<div class="nyx-home-body">
-
-  @*   <form asp-area="Identity"
-          asp-page="/Account/Logout"
-          method="post">
-        <button type="submit">Logout</button>
-    </form> *@
-
-    <div class="hsection">
-        <div class="hsection-head" style="font-weight: bold;">Health Overview & Recommendations</div>
-        <div class="hsection-body"></div>
-    </div>
-
-    <div class="hsection">
-        <div class="hsection-head">Sleep Metrics</div>
-        <div class="hsection-body"></div>
-    </div>
-
-    <div class="hsection">
-        <div class="hsection-head">External Resources</div>
-        <div class="hsection-body"></div>
-    </div>
-</div>
-
-
-
-
-<!-- ============================================================
-     CHART.JS
-     ============================================================ -->
-
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <script>
-
-    console.log(
-        "NYX dashboard JavaScript loaded."
-    );
-
-
-    // ============================================================
-    // DOM ELEMENTS
-    // ============================================================
-
-    const predictionForm =
-        document.getElementById(
-            "predictionForm");
-
-
-    const analyzeButton =
-        document.getElementById(
-            "analyzeButton");
-
-
-    const loadingMessage =
-        document.getElementById(
-            "loadingMessage");
-
-
-    const errorMessage =
-        document.getElementById(
-            "errorMessage");
-
-
-    const saveMessage =
-        document.getElementById(
-            "saveMessage");
-
-
-    const resultsSection =
-        document.getElementById(
-            "resultsSection");
-
-
-    const trendsSection =
-        document.getElementById(
-            "trendsSection");
-
-
-    // ============================================================
-    // CHART REFERENCES
-    //
-    // Stored so old Chart.js instances can be destroyed before
-    // rebuilding after another prediction.
-    // ============================================================
-
-    let stressChart =
-        null;
-
-
-    let sleepChart =
-        null;
-
-
-    let activityChart =
-        null;
-
-
-    // ============================================================
-    // HELPERS
-    // ============================================================
-
     const manualTab = document.getElementById("nyx-manual-tab");
     const googleTab = document.getElementById("nyx-google-tab");
     const manualPanel = document.getElementById("nyx-manual-panel");
@@ -823,6 +1098,7 @@
         const status = document.getElementById("googleHealthStatus");
         const actions = document.getElementById("googleHealthConnectActions");
         const syncPanel = document.getElementById("googleHealthSyncPanel");
+        const predictionPanel = document.getElementById("googlePredictionPanel");
         const link = document.getElementById("googleHealthConnectLink");
         const label = link ? link.querySelector("span") : null;
 
@@ -833,6 +1109,7 @@
         status.textContent = "Checking Google Health connection...";
         actions.hidden = true;
         if (syncPanel) syncPanel.hidden = true;
+        if (predictionPanel) predictionPanel.hidden = true;
 
         try {
             const response = await fetch("/googlehealth/status", {
@@ -859,6 +1136,7 @@
             if (data.connected) {
                 status.classList.add("is-connected");
                 if (syncPanel) syncPanel.hidden = false;
+                if (predictionPanel) predictionPanel.hidden = false;
                 status.textContent = data.accessTokenExpired
                     ? "Google Health connected. Your access token will be renewed automatically when you request health data."
                     : "Google Health connected";
@@ -885,6 +1163,15 @@
     const googleSyncFeedback = document.getElementById("googleSyncFeedback");
     const googleSyncResults = document.getElementById("googleSyncResults");
 
+    const googlePredictButton = document.getElementById("googlePredictButton");
+    const googlePredictionDate = document.getElementById("googlePredictionDate");
+    const surveyStressScore = document.getElementById("surveyStressScore");
+    const googlePredictionFeedback = document.getElementById("googlePredictionFeedback");
+
+    const googlePredictionResults = document.getElementById("googlePredictionResults");
+    const googleStressScore = document.getElementById("googleStressScore");
+    const googleSleepScore = document.getElementById("googleSleepScore");
+
     function currentLocalDate() {
         const now = new Date();
         const year = now.getFullYear();
@@ -896,6 +1183,11 @@
     if (googleSyncDate) {
         googleSyncDate.value = currentLocalDate();
         googleSyncDate.max = currentLocalDate();
+    }
+
+    if (googlePredictionDate) {
+        googlePredictionDate.value = currentLocalDate();
+        googlePredictionDate.max = currentLocalDate();
     }
 
     async function syncGoogleSteps() {
@@ -993,6 +1285,187 @@
             googleSyncButton.disabled = false;
             googleSyncButton.classList.remove("is-loading");
             document.getElementById("googleSyncButtonLabel").textContent = "Sync Health Data";
+        }
+    }
+
+    if (googlePredictButton) {
+        googlePredictButton.addEventListener(
+            "click",
+            generateGooglePrediction
+        );
+    }
+
+    async function generateGooglePrediction() {
+        if (!googlePredictButton ||
+            !googlePredictionDate ||
+            !surveyStressScore ||
+            !googlePredictionFeedback) {
+            return;
+        }
+
+        const date = googlePredictionDate.value;
+        const stressScore = Number(surveyStressScore.value);
+
+        if (!date || date > currentLocalDate()) {
+            googlePredictionFeedback.hidden = false;
+            googlePredictionFeedback.classList.add("is-error");
+            googlePredictionFeedback.textContent =
+                "Select a valid prediction date that is not in the future.";
+            return;
+        }
+
+        if (!Number.isFinite(stressScore) ||
+            stressScore < 0 ||
+            stressScore > 5) {
+            googlePredictionFeedback.hidden = false;
+            googlePredictionFeedback.classList.add("is-error");
+            googlePredictionFeedback.textContent =
+                "Enter a stress score between 0 and 5.";
+            return;
+        }
+
+        googlePredictButton.disabled = true;
+        googlePredictButton.classList.add("is-loading");
+
+        const buttonLabel = document.getElementById("googlePredictButtonLabel");
+        if (buttonLabel) {
+            buttonLabel.textContent = "Generating...";
+        }
+
+        googlePredictionFeedback.hidden = false;
+        googlePredictionFeedback.classList.remove("is-error");
+        googlePredictionFeedback.textContent =
+            "Retrieving your Fitbit data and generating your prediction...";
+
+        try {
+            const response = await fetch("/googlehealth/predict", {
+                method: "POST",
+                credentials: "same-origin",
+                cache: "no-store",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                body: JSON.stringify({
+                    stress_score: stressScore,
+                    date: date,
+                    time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone
+                })
+            });
+
+            const raw = await response.text();
+
+            let data;
+            try {
+                data = JSON.parse(raw);
+            } catch {
+                data = null;
+            }
+
+            if (!response.ok) {
+                if (response.status === 401) {
+                    await loadGoogleHealthStatus();
+                    throw new Error(
+                        "Your NYX session has expired. Please sign in again."
+                    );
+                }
+
+                throw new Error(
+                    (data && data.error) ||
+                    `Prediction request failed (HTTP ${response.status}).`
+                );
+            }
+
+            if (!data || !data.prediction) {
+                throw new Error("Unexpected response from the prediction endpoint.");
+            }
+
+            const prediction = data.prediction;
+
+            console.log("Google Health prediction:", prediction);
+            console.log("Prediction warnings:", data.warnings);
+
+            googlePredictionFeedback.classList.remove("is-error");
+            googlePredictionFeedback.textContent =
+                "Prediction generated successfully.";
+
+            const predictedStress =
+                prediction.predictions?.stress_score;
+
+            const predictedSleep =
+                prediction.predictions?.sleep_efficiency_next_night;
+
+            if (googleStressScore && predictedStress != null) {
+                googleStressScore.textContent =
+                    Number(predictedStress).toFixed(2);
+            }
+
+            if (googleSleepScore && predictedSleep != null) {
+                googleSleepScore.textContent =
+                    `${Number(predictedSleep).toFixed(2)}%`;
+            }
+
+            if (googlePredictionResults) {
+                googlePredictionResults.hidden = false;
+            }
+
+            console.log("Predicted stress score:", predictedStress);
+            console.log("Predicted sleep efficiency:", predictedSleep);
+
+            const stressScoreElement = document.getElementById("stressScore");
+            const sleepScoreElement = document.getElementById("sleepScore");
+            const resultsSection = document.getElementById("resultsSection");
+
+            console.log("Stress element found:", !!stressScoreElement);
+            console.log("Sleep element found:", !!sleepScoreElement);
+            console.log("Results section found:", !!resultsSection);
+
+
+            if (stressScoreElement && predictedStress != null) {
+                stressScoreElement.textContent =
+                    Number(predictedStress).toFixed(2);
+            }
+
+            if (sleepScoreElement && predictedSleep != null) {
+                sleepScoreElement.textContent =
+                    `${Number(predictedSleep).toFixed(2)}%`;
+            }
+
+            if (resultsSection) {
+                resultsSection.hidden = false;
+                resultsSection.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
+            }
+
+            const explanationElement =
+                document.getElementById("googleExplanation");
+
+            if (explanationElement) {
+                const explanation =
+                    data.explanation ||
+                    prediction.explanation;
+
+                if (explanation) {
+                    explanationElement.textContent = explanation;
+                }
+            }
+
+        } catch (error) {
+            console.error("Google Health prediction failed:", error);
+
+            googlePredictionFeedback.hidden = false;
+            googlePredictionFeedback.classList.add("is-error");
+            googlePredictionFeedback.textContent =
+                error.message || "Unable to generate prediction.";
+        } finally {
+            googlePredictButton.disabled = false;
+            googlePredictButton.classList.remove("is-loading");
+
+            if (buttonLabel) {
+                buttonLabel.textContent = "Generate Prediction";
+            }
         }
     }
 
@@ -1465,14 +1938,14 @@
                 chronological.length - 1];
 
         const latestAiExplanation =
-        document.getElementById( "latestAiExplanation");
+ 	    document.getElementById( "latestAiExplanation");
 
-    if (latest.aiExplanation && latest.aiExplanation.trim() !== ""){
-            latestAiExplanation.textContent = latest.aiExplanation;
-    }
-    else{
-            latestAiExplanation.textContent ="No AI explanation was saved for the latest prediction.";
-    }
+	if (latest.aiExplanation && latest.aiExplanation.trim() !== ""){
+    		latestAiExplanation.textContent = latest.aiExplanation;
+	}
+	else{
+    		latestAiExplanation.textContent ="No AI explanation was saved for the latest prediction.";
+	}
 
         document
             .getElementById(
@@ -2474,11 +2947,6 @@
                     "2-digit"
             });
     }
-
-
-    // ============================================================
-    // INITIAL PAGE LOAD
-    // ============================================================
 
     loadHistory();
 

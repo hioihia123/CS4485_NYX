@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
@@ -21,7 +21,7 @@ namespace NyxInsightsWeb.Services
             => StatusCode = statusCode;
     }
 
-
+    
     public class GoogleHealthDataService
     {
         private const string BaseUrl = "https://health.googleapis.com/v4/users/me/dataTypes";
@@ -46,7 +46,7 @@ namespace NyxInsightsWeb.Services
         private readonly record struct Update(DateOnly Date, Action<DailyMetrics> Apply);
         private readonly record struct HourUpdate(int Hour, Action<HourlyMetrics> Apply);
 
-
+        
         private static int ZoneIndex(string? googleZone) => googleZone switch
         {
             "MODERATE" => 1,
@@ -58,7 +58,7 @@ namespace NyxInsightsWeb.Services
         public static string SerializeModelRequest(ModelRequest request) =>
             JsonSerializer.Serialize(request, ModelJsonOptions);
 
-
+        
         public async Task<ModelRequestResult> BuildModelRequestAsync(
             string accessToken,
             DateOnly predictionDate,
@@ -78,6 +78,12 @@ namespace NyxInsightsWeb.Services
             warnings.AddRange(hourlyWarnings);
 
             DayRecord current = daily.Days[^1];
+            if (surveyScores != null &&
+                surveyScores.TryGetValue(predictionDate, out double currentScore))
+            {
+                current.SurveyStressScore = currentScore;
+            }
+
             if (hours.Count > 0)
                 current.Hourly = hours;
 
@@ -88,7 +94,7 @@ namespace NyxInsightsWeb.Services
             foreach (var day in daily.Days.Take(daily.Days.Count - 1).Reverse())
             {
                 DateOnly d = DateOnly.ParseExact(day.Date, "yyyy-MM-dd", CultureInfo.InvariantCulture);
-                if (d >= predictionDate) continue;
+                if (d >= predictionDate) continue; 
 
                 if (surveyScores != null && surveyScores.TryGetValue(d, out double score))
                     day.SurveyStressScore = score;
@@ -107,7 +113,7 @@ namespace NyxInsightsWeb.Services
             };
         }
 
-
+    
         public async Task<DailyHistoryResult> GetDailyHistoryAsync(
             string accessToken, DateOnly endDate, int days = 31, CancellationToken ct = default)
         {
@@ -140,7 +146,7 @@ namespace NyxInsightsWeb.Services
                     update.Apply(metrics);
             }
 
-
+            
             foreach (var m in byDate.Values)
             {
                 bool hasWearData = m.Steps.HasValue || m.Zone1.HasValue ||
@@ -271,7 +277,7 @@ namespace NyxInsightsWeb.Services
                 {
                     updates.Add(new Update(date, m => m.Bpm = Math.Round(bpm, 1)));
                 }
-            }, ct, chunkDays: 7);
+            }, ct, chunkDays: 7); 
             return updates;
         }
 
@@ -335,7 +341,7 @@ namespace NyxInsightsWeb.Services
             return updates;
         }
 
-
+        
         public async Task<(List<HourlyMetrics> Hours, List<string> Warnings)> GetHourlyAsync(
             string accessToken, DateOnly date, TimeZoneInfo timeZone, CancellationToken ct = default)
         {
@@ -472,7 +478,7 @@ namespace NyxInsightsWeb.Services
             }
         }
 
-
+        
         private async Task ForEachRollupPointAsync(
             string dataType, Window w, Action<DateOnly, JsonElement> onPoint, CancellationToken ct,
             bool includeTime = true, int chunkDays = int.MaxValue)
@@ -525,7 +531,7 @@ namespace NyxInsightsWeb.Services
             }
         }
 
-
+        
         private async Task ForEachHourlyPointAsync(
             string dataType, string token, DateTime startUtc, DateTime endUtc, TimeZoneInfo tz,
             Action<int, JsonElement> onPoint, CancellationToken ct)
@@ -592,7 +598,7 @@ namespace NyxInsightsWeb.Services
             return body;
         }
 
-
+        
         private static async Task<List<T>> RunSafe<T>(
             string name, Func<Task<List<T>>> fetch, ConcurrentBag<string> warnings)
         {
@@ -629,7 +635,7 @@ namespace NyxInsightsWeb.Services
         {
             DateTime local = DateTime.SpecifyKind(date.ToDateTime(TimeOnly.MinValue), DateTimeKind.Unspecified);
             if (tz.IsInvalidTime(local))
-                local = local.AddHours(1);
+                local = local.AddHours(1); 
             return TimeZoneInfo.ConvertTimeToUtc(local, tz);
         }
 
