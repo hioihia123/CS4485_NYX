@@ -9,7 +9,7 @@ html {
 }
 
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #000000;
 }
 
 html {
@@ -160,3 +160,24 @@ body {
     height: 320px;
     background: white;
 }
+
+/* NYX monochrome theme: Bootstrap-backed account and shared controls. */
+a:not(.btn) { color: #000; }
+a:not(.btn):hover, a:not(.btn):focus { color: #000; }
+.nyx-nav-txt { color: #fff !important; }
+.btn-primary, .btn-primary:hover, .btn-primary:focus, .btn-primary:active,
+.btn-primary.active, .show > .btn-primary.dropdown-toggle {
+    background-color: #000; border-color: #000; color: #fff;
+}
+.btn-outline-primary { color: #000; border-color: #000; }
+.btn-outline-primary:hover, .btn-outline-primary:focus, .btn-outline-primary:active {
+    background-color: #000; border-color: #000; color: #fff;
+}
+.btn-link, .btn-link:hover, .text-primary { color: #000 !important; }
+.bg-primary { background-color: #000 !important; }
+.form-control:focus, .form-select:focus, .form-check-input:focus,
+.btn-primary:focus, .btn-outline-primary:focus {
+    border-color: #000; box-shadow: 0 0 0 .2rem rgba(0, 0, 0, .15);
+}
+.form-check-input:checked { background-color: #000; border-color: #000; }
+.nav-pills .nav-link.active, .nav-pills .show > .nav-link { background-color: #000; color: #fff; }
