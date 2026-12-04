@@ -299,6 +299,11 @@ namespace NyxInsightsWeb.Controllers
                                 features,
                                 "calories"),
 
+                        SleepEfficiency =
+                            GetDouble(
+                                features,
+                                "sleep-efficiency"),
+
                         StressScore =
                             stressScore,
 
@@ -446,6 +451,8 @@ namespace NyxInsightsWeb.Controllers
                         x.Steps,
 
                         x.Calories,
+
+                        x.SleepEfficiency,
 
                         x.StressScore,
 
