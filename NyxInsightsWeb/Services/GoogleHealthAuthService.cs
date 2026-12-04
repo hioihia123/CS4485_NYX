@@ -8,8 +8,8 @@ namespace NyxInsightsWeb.Services
     {
         private readonly IConfiguration _configuration;
 
-        private const string RedirectUri =
-            "https://localhost:7135/googlehealth/callback";
+        private string RedirectUri => _configuration["GoogleHealth:RedirectUri"]
+    ?? "https://localhost:7135/googlehealth/callback";
 
         private readonly string[] _scopes =
         {
