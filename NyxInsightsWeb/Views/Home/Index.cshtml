@@ -1,391 +1,655 @@
-@{
-    ViewData["Title"] = "Home Page";
-}
 
 @{
     ViewData["Title"] = "Nyx Insights Dashboard";
 }
-       CHARTS
-        font-weight: 650;
-<div class="nyx-dashboard">
-        .nyx-header h1 {
+
+<div class="nyx-home-body">
+    <div></div>
+    
     <div class="nyx-input-tabs" role="tablist" aria-label="Health input method">
-        <button type="button" id="nyx-manual-tab" class="nyx-mode-tab"
-                role="tab" aria-selected="true" aria-controls="nyx-manual-panel">
-            Manual Entry
-        </button>
         <button type="button" id="nyx-google-tab" class="nyx-mode-tab"
                 role="tab" aria-selected="false" aria-controls="nyx-google-panel" tabindex="-1">
             Google Health
         </button>
-    </div>
-        <div>
-    </header>
-
-    <div class="nyx-input-tabs" role="tablist" aria-label="Health input method">
         <button type="button" id="nyx-manual-tab" class="nyx-mode-tab"
                 role="tab" aria-selected="true" aria-controls="nyx-manual-panel">
             Manual Entry
         </button>
-        <button type="button" id="nyx-google-tab" class="nyx-mode-tab"
-                role="tab" aria-selected="false" aria-controls="nyx-google-panel" tabindex="-1">
-            Google Health
-        </button>
     </div>
 
-    <section class="nyx-card" id="nyx-manual-panel" role="tabpanel"
-             aria-labelledby="nyx-manual-tab" tabindex="0">
-    <section class="nyx-card">
-        <h2>Analyze Health Data Manually</h2>
+    <div style="display: flex; flex-direction: column; gap: 80px;">
+        <section id="nyx-manual-panel" role="tabpanel"
+                 aria-labelledby="nyx-manual-tab" tabindex="0">
 
-        <h2>Analyze Your Health Data</h2>
+            <form id="predictionForm"
+                  onsubmit="return false;"
+                  class="nyx-card">
 
-        <p class="nyx-muted">
-            <div class="nyx-section-title">
-                Prediction Date
+                <div class="hsection-head" style="color: black !important;">Analyze Health Data Manually</div>
+
+                <div class="nyx-default-txt" style="color: black !important;">
+                    Find your health metrics on your Fitbit app and fill them in manually to be saved to your account!
+                </div>
+                <div class="nyx-default-txt" style="color: black !important; padding-top: 8px;">
+                    WARNING: Not all Nyx Insights features are compatible with manual inputs. For the full experience, sync your Google Health account.
+                </div>
+
+                <div class="nyx-section-title">
+                    Prediction Date
+                </div>
+
+                <div class="nyx-form-grid">
+                    <div class="nyx-field">
+                        <label for="manualPredictionDate">Measurement Date</label>
+                        <input id="manualPredictionDate"
+                               name="date"
+                               type="date"
+                               required />
+                    </div>
+                </div>
+
+                <div class="nyx-section-title">
+                    Heart Rate & Wellness
+                </div>
+
+                <div class="nyx-form-grid">
+
+                    <div class="nyx-field">
+
+                        <label for="bpm">
+                            Heart Rate (BPM)
+                        </label>
+
+                        <input id="bpm"
+                               name="bpm"
+                               type="number"
+                               min="0.01"
+                               max="300"
+                               step="any"
+                               placeholder="80"
+                               required />
+
+                        <small>Beats per minute</small>
+
+                    </div>
+
+                    <div class="nyx-field">
+
+                        <label for="mindfulness_session">
+                            Mindfulness (Meditation) Session
+                        </label>
+
+                        <input id="mindfulness_session"
+                               name="mindfulness_session"
+                               type="number"
+                               min="0"
+                               max="1"
+                               step="1"
+                               placeholder="0"
+                               required />
+                        <small>0 = No session, 1 = Completed session</small>
+
+                    </div>
+
+                    <div class="nyx-field">
+
+                        <label for="exertion_points_percentage">
+                            Exertion Percentage
+                        </label>
+
+                        <input id="exertion_points_percentage"
+                               name="exertion_points_percentage"
+                               type="number"
+                               min="0"
+                               max="1"
+                               step="any"
+                               placeholder="0.75"
+                               required />
+
+                        <small>Decimal from 0 to 1</small>
+
+                    </div>
+
+                </div>
+
+                <div class="nyx-section-title">
+                    Sleep Measurements
+                </div>
+
+                <div class="nyx-form-grid">
+                    <div class="nyx-field">
+                        <label for="sleep_efficiency">Recorded Sleep Efficiency (%)</label>
+                        <input id="sleep_efficiency"
+                               name="sleep_efficiency"
+                               type="number"
+                               min="0"
+                               max="100"
+                               step="any"
+                               placeholder="93" />
+                    </div>
+                </div>
+
+                <div class="nyx-section-title">
+                    Daily Activity
+                </div>
+
+                <div class="nyx-form-grid">
+
+                    <div class="nyx-field">
+
+                        <label>
+                            Very Active Minutes
+                        </label>
+
+                        <input name="very_active_minutes"
+                               type="number"
+                               min="0"
+                               step="any"
+                               placeholder="20"
+                               required />
+
+                    </div>
+
+                    <div class="nyx-field">
+
+                        <label>
+                            Moderately Active Minutes
+                        </label>
+
+                        <input name="moderately_active_minutes"
+                               type="number"
+                               min="0"
+                               step="any"
+                               placeholder="30"
+                               required />
+
+                    </div>
+
+                    <div class="nyx-field">
+
+                        <label>
+                            Lightly Active Minutes
+                        </label>
+
+                        <input name="lightly_active_minutes"
+                               type="number"
+                               min="0"
+                               step="any"
+                               placeholder="131"
+                               required />
+
+                    </div>
+
+                    <div class="nyx-field">
+
+                        <label>
+                            Sedentary Minutes
+                        </label>
+
+                        <input name="sedentary_minutes"
+                               type="number"
+                               min="0"
+                               step="any"
+                               placeholder="600"
+                               required />
+
+                    </div>
+
+                    <div class="nyx-field">
+
+                        <label>
+                            Steps
+                        </label>
+
+                        <input name="steps"
+                               type="number"
+                               min="0"
+                               step="1"
+                               placeholder="7389"
+                               required />
+
+                    </div>
+
+                    <div class="nyx-field">
+
+                        <label>
+                            Calories
+                        </label>
+
+                        <input name="calories"
+                               type="number"
+                               min="0"
+                               step="any"
+                               placeholder="2059"
+                               required />
+
+                    </div>
+
+                </div>
+
+                <div class="nyx-section-title">
+                    Heart Rate Zones
+                </div>
+
+                <div class="nyx-form-grid">
+
+                    <div class="nyx-field">
+
+                        <label>
+                            Zone 1 Minutes
+                        </label>
+
+                        <input name="minutes_in_default_zone_1"
+                               type="number"
+                               min="0"
+                               step="any"
+                               placeholder="123"
+                               required />
+
+                    </div>
+
+                    <div class="nyx-field">
+
+                        <label>
+                            Zone 2 Minutes
+                        </label>
+
+                        <input name="minutes_in_default_zone_2"
+                               type="number"
+                               min="0"
+                               step="any"
+                               placeholder="0"
+                               required />
+
+                    </div>
+
+                    <div class="nyx-field">
+
+                        <label>
+                            Zone 3 Minutes
+                        </label>
+
+                        <input name="minutes_in_default_zone_3"
+                               type="number"
+                               min="0"
+                               step="any"
+                               placeholder="0"
+                               required />
+
+                    </div>
+
+                </div>
+
+                <div class="nyx-actions">
+
+                    <button id="analyzeButton"
+                            type="button"
+                            class="nyx-button nyx-primary">
+
+                        Analyze My Health Data
+
+                    </button>
+
+                    <span id="loadingMessage"
+                          class="nyx-muted"
+                          hidden>
+
+                        Analyzing your data...
+
+                    </span>
+
+                </div>
+
+                <div id="errorMessage"
+                     class="nyx-error">
+                </div>
+
+                <div id="saveMessage"
+                     class="nyx-success">
+                </div>
+
+            </form>
+
+        </section>
+
+        <section class="nyx-card nyx-google-panel" id="nyx-google-panel" role="tabpanel"
+                 aria-labelledby="nyx-google-tab" tabindex="0" hidden>
+            <div class="hsection-title" style="color: black !important;">Google Health</div>
+
+            <div id="googleHealthStatus"
+                 class="nyx-google-status"
+                 role="status"
+                 aria-live="polite">
+                Check your connection by opening this tab.
             </div>
 
-            <div class="nyx-form-grid">
-                <div class="nyx-field">
-                    <label for="manualPredictionDate">Measurement Date</label>
-                    <input id="manualPredictionDate"
-                           name="date"
-                           type="date"
-                           required />
-                </div>
+            <div id="googleHealthConnectActions" class="nyx-actions nyx-google-actions" hidden>
+                <a id="googleHealthConnectLink"
+                   class="nyx-button nyx-google-connect"
+                   href="/googlehealth/connect"
+                   aria-label="Connect Google Health with your Google account">
+                    <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"
+                         aria-hidden="true" focusable="false">
+                        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+                        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.27 5.48-4.77 7.18l7.73 6C44.37 38.06 46.98 31.91 46.98 24.55z" />
+                        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.46-.76-3.01-.76-4.59s.27-3.13.76-4.59l-7.98-6.2A23.94 23.94 0 0 0 0 24c0 3.87.93 7.54 2.56 10.78l7.97-6.19z" />
+                        <path fill="#34A853" d="M24 48c6.48 0 11.92-2.13 15.9-5.8l-7.73-6c-2.15 1.45-4.92 2.3-8.17 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+                    </svg>
+                    <span>Connect with Google</span>
+                </a>
             </div>
 
-    <section class="nyx-card">
+            <div id="googleHealthSyncPanel" class="nyx-sync-card" hidden>
+                <div class="nyx-sync-heading">
+                    @* <span class="nyx-sync-symbol" aria-hidden="true">
+                        <svg width="23" height="23" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                             stroke-linejoin="round">
+                            <path d="M20 16.5v2.2A2.3 2.3 0 0 1 17.7 21H6.3A2.3 2.3 0 0 1 4 18.7v-2.2" />
+                            <path d="M12 3v13m0 0-4.5-4.5M12 16l4.5-4.5" />
+                        </svg>
+                    </span> *@
+                    <h3>Sync Google Health data</h3>
+                </div>
 
-        <h2>Analyze Your Health Data</h2>
+                @Html.AntiForgeryToken()
 
-        <p class="nyx-muted">
+                <div class="nyx-sync-controls">
+                    <div class="nyx-sync-date">
+                        <label for="googleSyncEndDate">History ending on</label>
+                        <input id="googleSyncEndDate" type="date" />
+                    </div>
+                    <button id="googleSyncButton" type="button" class="nyx-sync-button">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                             aria-hidden="true">
+                            <path d="M20 11a8 8 0 0 0-14-5L4 8" />
+                            <path d="M4 4v4h4" />
+                            <path d="M4 13a8 8 0 0 0 14 5l2-2" />
+                            <path d="M20 20v-4h-4" />
+                        </svg>
+                        <span id="googleSyncButtonLabel">Sync Health Data</span>
+                    </button>
+                </div>
 
-            <!-- HEART / WELLNESS -->
+                <div id="googleSyncFeedback" class="nyx-sync-feedback" role="status"
+                     aria-live="polite" hidden></div>
 
-
-
-        <form id="predictionForm"
-              onsubmit="return false;">
-
-
-            <!-- HEART / WELLNESS -->
-
-            <div class="nyx-section-title">
-                Heart Rate & Wellness
+                <div id="googleSyncResults" class="nyx-sync-results" hidden></div>
             </div>
 
-            <div class="nyx-form-grid">
+            <div id="googlePredictionPanel" class="nyx-sync-card" hidden>
 
-                <div class="nyx-field">
+                <div class="nyx-sync-heading">
+                    @* <span class="nyx-sync-symbol" aria-hidden="true">
+                        <svg width="23" height="23" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="1.8"
+                             stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 3v18" />
+                            <path d="M3 12h18" />
+                            <circle cx="12" cy="12" r="9" />
+                        </svg>
+                    </span> *@
 
-                    <label for="bpm">
-                        Heart Rate (BPM)
-                    </label>
+                    <h3>Generate Health Prediction</h3>
+                </div>
 
-                    <input id="bpm"
-                           name="bpm"
-                           type="number"
-                           min="0.01"
-                           max="300"
-                           step="any"
-                           placeholder="80"
-                           required />
+                <div class="nyx-sync-controls">
 
-                    <small>Beats per minute</small>
+                    <div class="nyx-sync-date">
+                        <label for="googlePredictionDate">
+                            Prediction date
+                        </label>
+
+                        <input id="googlePredictionDate"
+                               type="date" />
+                    </div>
+
+                    <div class="nyx-sync-date">
+                        <label for="surveyStressScore">
+                            Rate how stressed you are on a scale of 1-5
+                        </label>
+
+                        <input id="surveyStressScore"
+                               type="number"
+                               min="1"
+                               max="5"
+                               step="0.1"
+                               placeholder="5"
+                               required />
+                    </div>
+
+                    <button id="googlePredictButton"
+                            type="button"
+                            class="nyx-sync-button">
+
+                        <span id="googlePredictButtonLabel">
+                            Generate Prediction
+                        </span>
+
+                    </button>
 
                 </div>
 
-                <div class="nyx-field">
-
-                    <label for="mindfulness_session">
-                        Mindfulness Session
-                    </label>
-
-                    <input id="mindfulness_session"
-                           name="mindfulness_session"
-                           type="number"
-                           min="0"
-                           max="1"
-                           step="1"
-                           placeholder="0"
-                           required />
-                    <small>0 = No session, 1 = Completed session</small>
-
+                <div id="googlePredictionFeedback"
+                     class="nyx-sync-feedback"
+                     role="status"
+                     aria-live="polite"
+                     hidden>
                 </div>
 
-                <div class="nyx-field">
+                <div id="googlePredictionResults"
+                     class="nyx-score-grid"
+                     hidden
+                     style="margin-top: 20px;">
 
-                    <label for="exertion_points_percentage">
-                        Exertion Percentage
-                    </label>
-            <div class="nyx-section-title">
-                Sleep Measurements
-            </div>
+                    <div class="nyx-score">
+                        <div class="nyx-score-label">
+                            Estimated Stress Score
+                        </div>
 
-            <div class="nyx-form-grid">
-                <div class="nyx-field">
-                    <label for="sleep_efficiency">Recorded Sleep Efficiency (%)</label>
-                    <input id="sleep_efficiency"
-                           name="sleep_efficiency"
-                           type="number"
-                           min="0"
-                           max="100"
-                           step="any"
-                           placeholder="93" />
-                </div>
-            </div>
+                        <div id="googleStressScore"
+                             class="nyx-score-value">
+                            --
+                        </div>
+                    </div>
 
-                           type="number"
-                           min="0"
-                           max="1"
-                           step="any"
-                           placeholder="0.75"
+                    <div class="nyx-score">
+                        <div class="nyx-score-label">
+                            Next-Night Sleep Efficiency
+                        </div>
 
-            <!-- ACTIVITY -->
+                        <div id="googleSleepScore"
+                             class="nyx-score-value">
+                            --
+                        </div>
+                    </div>
 
-
-                </div>
-
-            </div>
-
-
-            <!-- ACTIVITY -->
-
-            <div class="nyx-section-title">
-                Daily Activity
-            </div>
-
-            <div class="nyx-form-grid">
-
-                <div class="nyx-field">
-
-                    <label>
-                        Very Active Minutes
-                    </label>
-
-                    <input name="very_active_minutes"
-                           type="number"
-                           min="0"
-                           step="any"
-                           placeholder="20"
-                           required />
-
-                </div>
-
-                <div class="nyx-field">
-
-                    <label>
-                        Moderately Active Minutes
-                    </label>
-
-                    <input name="moderately_active_minutes"
-                           type="number"
-                           min="0"
-                           step="any"
-                           placeholder="30"
-                           required />
-
-                </div>
-
-                <div class="nyx-field">
-
-                    <label>
-                        Lightly Active Minutes
-                    </label>
-
-                    <input name="lightly_active_minutes"
-                           type="number"
-                           min="0"
-                           step="any"
-                           placeholder="131"
-                           required />
-
-                </div>
-
-                <div class="nyx-field">
-
-                    <label>
-                        Sedentary Minutes
-                    </label>
-
-                    <input name="sedentary_minutes"
-                           type="number"
-                           min="0"
-                           step="any"
-                           placeholder="600"
-                           required />
-
-                </div>
-
-                <div class="nyx-field">
-
-                    <label>
-                        Steps
-                    </label>
-
-                    <input name="steps"
-                           type="number"
-                           min="0"
-                           step="1"
-                           placeholder="7389"
-                           required />
-
-                </div>
-
-                <div class="nyx-field">
-
-                    <label>
-                        Calories
-                    </label>
-
-                    <input name="calories"
-                           type="number"
-                           min="0"
-                           step="any"
-                           placeholder="2059"
-                           required />
+                    <div id="googleExplanation"
+                         class="nyx-explanation"
+                         style="grid-column: 1 / -1; margin-top: 20px;">
+                    </div>
 
                 </div>
 
             </div>
 
-            <div class="nyx-section-title">
-                Heart Rate Zones
-            </div>
+        </section>
 
-            <div class="nyx-form-grid">
+        <section id="resultsSection"
+                 class="nyx-results">
 
-                <div class="nyx-field">
+            <div class="hsection-title">Stress & Sleep Metrics</div>
 
-                    <label>
-                        Zone 1 Minutes
-                    </label>
+            <div class="nyx-score-grid" style="gap: 28px !important;">
+                <div class="nyx-card">
 
-                    <input name="minutes_in_default_zone_1"
-                           type="number"
-                           min="0"
-                           step="any"
-                           placeholder="123"
-                           required />
+                    <div class="hsection-head">
+                        Stress Score
+                    </div>
 
-                </div>
+                    <p class="nyx-muted">
+                        Your stress relative to the human average, based on your health data.
+                    </p>
 
-                <div class="nyx-field">
+                    <div class="nyx-score">
 
-                    <label>
-                        Zone 2 Minutes
-                    </label>
-
-                    <input name="minutes_in_default_zone_2"
-                           type="number"
-                           min="0"
-                           step="any"
-                           placeholder="0"
-                           required />
-
-                </div>
-
-                <div class="nyx-field">
-
-                    <label>
-                        Zone 3 Minutes
-                    </label>
-
-                    <input name="minutes_in_default_zone_3"
-
-            <div class="nyx-warning">
-
-                <strong>Experimental model:</strong>
-                These values are model-generated estimates and should
-                not be treated as medical measurements or medical advice.
-
-                </div>
-
-
-            <div class="nyx-warning">
-
-                <strong>Experimental model:</strong>
-                These values are model-generated estimates and should
-                not be treated as medical measurements or medical advice.
-
-            </div>
-
-            <div class="nyx-actions">
-
-                <button id="analyzeButton"
-                        type="button"
-                        class="nyx-button nyx-primary">
-
-                    Analyze My Health Data
-
-                </button>
-
-                <span id="loadingMessage"
-                      class="nyx-muted"
-                      hidden>
-
-                    Analyzing your data...
-
-                </span>
-
-            </div>
-
-            <div id="errorMessage"
-                 class="nyx-error">
-            </div>
-
-    <!-- =========================================================
-         CURRENT PREDICTION
-         ========================================================= -->
-
-        </form>
-
-    </section>
-
-
-    <!-- =========================================================
-         CURRENT PREDICTION
-         ========================================================= -->
-
-    </section>
-
-    <section id="resultsSection"
-             class="nyx-results">
-
-        <div class="nyx-card">
-
-            <h2>Prediction Results</h2>
-
-            <p class="nyx-muted">
-                Latest model output from the health data you submitted.
-            </p>
-
-            <div class="nyx-score-grid">
-
-                <div class="nyx-score">
-
-                    <div class="nyx-score-label">
+                        @* <div class="nyx-score-label">
                         Estimated Stress Score
+                    </div> *@
+
+                        <div id="stressScore"
+                             class="nyx-score-value">
+
+                            --
+
+                        </div>
+
                     </div>
-
-                    <div id="stressScore"
-                         class="nyx-score-value">
-
-                        --
-
-                    </div>
-
                 </div>
 
-                <div class="nyx-score">
 
-                    <div class="nyx-score-label">
+                <div class="nyx-card">
+
+                    <div class="hsection-head">
+                        Sleep Efficiency
+                    </div>
+
+                    <p class="nyx-muted">
+                        A percentage predicting how much sleep you’ll be able to get tonight, from none to a full night’s rest.
+                    </p>
+
+                    <div class="nyx-score">
+
+                        @* <div class="nyx-score-label">
                         Next-Night Sleep Efficiency
+                    </div> *@
+
+                        <div id="sleepScore"
+                             class="nyx-score-value">
+
+                            --
+
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+
+
+            <div class="nyx-card">
+
+                <h2>AI Health Data Analysis</h2>
+
+                <p class="nyx-muted">
+                    Generated from the Azure ML result using the
+                    Nyx AI explanation service.
+                </p>
+
+                <div id="explanation"
+                     class="nyx-explanation">
+                </div>
+
+            </div>
+
+            <div class="nyx-card">
+
+                <h2>Model Performance</h2>
+
+                <p class="nyx-muted">
+                    Evaluation metrics for the current prediction models.
+                </p>
+
+                <div id="performanceMetrics">
+                </div>
+
+            </div>
+
+        </section>
+
+        <section id="nyxAnomalySection" hidden
+                 aria-labelledby="nyxAnomalyHeading">
+            
+            <div class="hsection-title" id="nyxAnomalyHeading">Health Anomaly Detection</div>
+            
+            <div class="nyx-card">
+                <p class="nyx-muted" id="nyxAnomalyMeta" aria-live="polite"></p>
+
+                <div id="nyxAnomalyContent"></div>
+            </div>
+            
+        </section>
+
+        <section id="trendsSection"
+                 style="display: none;">
+
+            <div class="hsection-title">Health Trends</div>
+
+            <div class="nyx-kpi-grid">
+
+                <div class="nyx-kpi">
+
+                    <div class="nyx-kpi-label">
+                        Latest Stress
                     </div>
 
-                    <div id="sleepScore"
-                         class="nyx-score-value">
+                    <div id="latestStress"
+                         class="nyx-kpi-value">
+
+                        --
+
+                    </div>
+
+                    <div class="nyx-kpi-subtitle">
+                        Model estimate
+                    </div>
+
+                </div>
+
+                <div class="nyx-kpi">
+
+                    <div class="nyx-kpi-label">
+                        Latest Sleep
+                    </div>
+
+                    <div id="latestSleep"
+                         class="nyx-kpi-value">
+
+                        --
+
+                    </div>
+
+                    <div class="nyx-kpi-subtitle">
+                        Next-night efficiency
+                    </div>
+
+                </div>
+
+                <div class="nyx-kpi">
+
+                    <div class="nyx-kpi-label">
+                        Latest Steps
+                    </div>
+
+                    <div id="latestSteps"
+                         class="nyx-kpi-value">
+
+                        --
+
+                    </div>
+
+                </div>
+
+                <div class="nyx-kpi">
+
+                    <div class="nyx-kpi-label">
+                        Latest BPM
+                    </div>
+
+                    <div id="latestBpm"
+                         class="nyx-kpi-value">
 
                         --
 
@@ -395,280 +659,166 @@
 
             </div>
 
-        </div>
-
-        <div class="nyx-card">
-
-            <h2>AI Health Data Analysis</h2>
-
-            <p class="nyx-muted">
-                Generated from the Azure ML result using the
-                Nyx AI explanation service.
-            </p>
-
-            <div id="explanation"
-                 class="nyx-explanation">
-            </div>
-
-        </div>
-
-        <div class="nyx-card">
-
-            <h2>Model Performance</h2>
-
-            <p class="nyx-muted">
-                Evaluation metrics for the current prediction models.
-
-    <!-- =========================================================
-         TREND DASHBOARD
-         ========================================================= -->
-
-        </div>
-
-    </section>
-
-
-    <!-- =========================================================
-         TREND DASHBOARD
-         ========================================================= -->
-
-    <section id="trendsSection"
-             class="nyx-card"
-             style="display: none;">
-
-        <h2>Health Trends</h2>
-
-        <div class="nyx-kpi-grid">
-
-            <div class="nyx-kpi">
-
-                <div class="nyx-kpi-label">
-                    Latest Stress
-                </div>
-
-                <div id="latestStress"
-                     class="nyx-kpi-value">
-
-                    --
-
-                </div>
-
-                <div class="nyx-kpi-subtitle">
-                    Model estimate
-                </div>
-
-            </div>
-
-            <div class="nyx-kpi">
-
-                <div class="nyx-kpi-label">
-                    Latest Sleep
-                </div>
-
-                <div id="latestSleep"
-                     class="nyx-kpi-value">
-
-                    --
-
-                </div>
-
-                <div class="nyx-kpi-subtitle">
-                    Next-night efficiency
-                </div>
-
-            </div>
-
-            <div class="nyx-kpi">
-
-                <div class="nyx-kpi-label">
-                    Latest Steps
-                </div>
-
-                <div id="latestSteps"
-                     class="nyx-kpi-value">
-
-                    --
-
-                </div>
-
-            </div>
-
-            <div class="nyx-kpi">
-
-                <div class="nyx-kpi-label">
-                    Latest BPM
-                </div>
-
-                <div id="latestBpm"
-                     class="nyx-kpi-value">
-
-                    --
-
-                </div>
-
-            </div>
-
-        </div>
-
-        <div id="latestAiCard"
-             class="nyx-chart-card"
-             style="margin-bottom: 24px;">
-
-            <div class="nyx-chart-header">
-
-                <div>
-                    <h3 class="nyx-chart-title">
-                        Latest AI Health Analysis
-                    </h3>
-
-                </div>
-
-                <span class="nyx-chart-badge">
-                    AI Explanation
-                </span>
-
-            </div>
-
-            <div id="latestAiExplanation"
-                 class="nyx-explanation">
-
-                No AI explanation is available yet.
-
-            </div>
-
-        </div>
-
-        <div class="nyx-chart-grid">
-
-            <div class="nyx-chart-card">
+            <div id="latestAiCard"
+                 class="nyx-chart-card"
+                 style="margin-bottom: 24px;">
 
                 <div class="nyx-chart-header">
 
                     <div>
-
                         <h3 class="nyx-chart-title">
-                            Stress Trend
+                            Latest AI Health Analysis
                         </h3>
 
                     </div>
 
                     <span class="nyx-chart-badge">
-                        ML Prediction
+                        AI Explanation
                     </span>
 
                 </div>
 
-                <div class="nyx-chart-container">
+                <div id="latestAiExplanation"
+                     class="nyx-explanation">
 
-                    <canvas id="stressTrendChart">
-                    </canvas>
+                    No AI explanation is available yet.
 
                 </div>
 
             </div>
 
-            <div class="nyx-chart-card">
+            <div class="nyx-chart-grid">
 
-                <div class="nyx-chart-header">
+                <div class="nyx-chart-card">
 
-                    <div>
+                    <div class="nyx-chart-header">
 
-                        <h3 class="nyx-chart-title">
-                            Sleep Efficiency
-                        </h3>
+                        <div>
+
+                            <h3 class="nyx-chart-title">
+                                Stress Trend
+                            </h3>
+
+                        </div>
+
+                        <span class="nyx-chart-badge">
+                            ML Prediction
+                        </span>
 
                     </div>
 
-                    <span class="nyx-chart-badge">
-                        Percentage
-                    </span>
+                    <div class="nyx-chart-container">
 
-                </div>
-
-                <div class="nyx-chart-container">
-
-                    <canvas id="sleepTrendChart">
-                    </canvas>
-
-                </div>
-
-            </div>
-
-            <div class="nyx-chart-card nyx-chart-card-wide">
-
-                <div class="nyx-chart-header">
-
-                    <div>
-
-                        <h3 class="nyx-chart-title">
-                            Activity & Heart Rate
-                        </h3>
+                        <canvas id="stressTrendChart">
+                        </canvas>
 
                     </div>
 
-                    <span class="nyx-chart-badge">
-                        Wearable Data
-                    </span>
+                </div>
+
+                <div class="nyx-chart-card">
+
+                    <div class="nyx-chart-header">
+
+                        <div>
+
+                            <h3 class="nyx-chart-title">
+                                Sleep Efficiency
+                            </h3>
+
+                        </div>
+
+                        <span class="nyx-chart-badge">
+                            Percentage
+                        </span>
+
+                    </div>
+
+                    <div class="nyx-chart-container">
+
+                        <canvas id="sleepTrendChart">
+                        </canvas>
+
+                    </div>
 
                 </div>
 
-                <div class="nyx-chart-container">
+                <div class="nyx-chart-card nyx-chart-card-wide">
 
-                    <canvas id="activityTrendChart">
-                    </canvas>
+                    <div class="nyx-chart-header">
+
+                        <div>
+
+                            <h3 class="nyx-chart-title">
+                                Activity & Heart Rate
+                            </h3>
+
+                        </div>
+
+                        <span class="nyx-chart-badge">
+                            Wearable Data
+                        </span>
+
+                    </div>
+
+                    <div class="nyx-chart-container">
+
+                        <canvas id="activityTrendChart">
+                        </canvas>
+
+                    </div>
 
                 </div>
 
             </div>
 
-        </div>
+        </section>
 
-    </section>
+        <section>
 
-    <section class="nyx-card">
+            <div class="hsection-title">Prediction History</div>
 
-        <h2>Prediction History</h2>
+            <div class="nyx-card">
+                <div id="historyStatus"
+                     class="nyx-muted"
+                     style="margin-top: 14px;">
 
-        <div id="historyStatus"
-             class="nyx-muted"
-             style="margin-top: 14px;">
+                    Loading prediction history...
 
-            Loading prediction history...
+                </div>
 
-        </div>
+                <div id="historyTableWrap"
+                     class="nyx-table-wrap"
+                     hidden>
 
-        <div id="historyTableWrap"
-             class="nyx-table-wrap"
-             hidden>
+                    <table id="historyTable"
+                           class="history-table">
 
-            <table id="historyTable"
-                   class="history-table">
+                        <thead>
 
-                <thead>
+                            <tr>
+                                <th>Measurement date</th>
+                                <th>Saved at</th>
+                                <th>Source</th>
+                                <th>BPM</th>
+                                <th>Steps</th>
+                                <th>Calories</th>
+                                <th>Observed sleep</th>
+                                <th>Predicted stress</th>
+                                <th>Predicted sleep</th>
+                            </tr>
 
-                    <tr>
-                        <th>Measurement date</th>
-                        <th>Saved at</th>
-                        <th>Source</th>
-                        <th>BPM</th>
-                        <th>Steps</th>
-                        <th>Calories</th>
-                        <th>Observed sleep</th>
-                        <th>Predicted stress</th>
-                        <th>Predicted next-night sleep</th>
-                    </tr>
+                        </thead>
 
-                </thead>
+                        <tbody id="historyBody">
+                        </tbody>
 
-                <tbody id="historyBody">
-                </tbody>
+                    </table>
 
-            </table>
-
-        </div>
-
-    </section>
-
+                </div>
+            </div>
+        </section>
+    </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -680,6 +830,10 @@
     const googleTab = document.getElementById("nyx-google-tab");
     const manualPanel = document.getElementById("nyx-manual-panel");
     const googlePanel = document.getElementById("nyx-google-panel");
+
+    $(document).ready(function(){
+        selectHealthInput("google");
+    });
 
     function selectHealthInput(mode) {
         const googleSelected = mode === "google";
@@ -799,24 +953,43 @@
 
     async function syncGoogleSteps() {
         await window.NyxWearable.sync();
-<!-- ============================================================
-     CHART.JS
-     ============================================================ -->
+    }
+
+    if (googlePredictButton) {
         googlePredictButton.addEventListener(
             "click",
             generateGooglePrediction
         );
+    }
 
-<script>
-<!-- ============================================================
-     CHART.JS
-     ============================================================ -->
+    async function generateGooglePrediction() {
+        if (!googlePredictButton ||
+            !googlePredictionDate ||
+            !surveyStressScore ||
+            !googlePredictionFeedback) {
+            return;
+        }
 
         const date = googlePredictionDate.value;
         const stressScore = Number(surveyStressScore.value);
 
+        if (!date || date > currentLocalDate()) {
+            googlePredictionFeedback.hidden = false;
+            googlePredictionFeedback.classList.add("is-error");
+            googlePredictionFeedback.textContent =
+                "Select a valid prediction date that is not in the future.";
+            return;
+        }
 
-<script>
+        if (!surveyStressScore.value.trim() || !Number.isFinite(stressScore)||
+            stressScore < 1 ||
+            stressScore > 5) {
+            googlePredictionFeedback.hidden = false;
+            googlePredictionFeedback.classList.add("is-error");
+            googlePredictionFeedback.textContent =
+                "Enter a stress score between 0 and 5.";
+            return;
+        }
 
         googlePredictButton.disabled = true;
         googlePredictButton.classList.add("is-loading");
@@ -1017,19 +1190,14 @@
     //
     // Stored so old Chart.js instances can be destroyed before
     // rebuilding after another prediction.
+    let stressChart =
+        null;
 
-    // ============================================================
-    // PREVENT NORMAL HTML FORM SUBMISSION
-    // ============================================================
-
+    let sleepChart =
+        null;
 
     let activityChart =
         null;
-
-
-    // ============================================================
-    // PREVENT NORMAL HTML FORM SUBMISSION
-    // ============================================================
 
     predictionForm.addEventListener(
         "submit",
@@ -1064,69 +1232,39 @@
 
         analyzeButton.disabled =
             true;
-            // ----------------------------------------------------
-            // Convert form inputs into JSON numeric features.
-            // ----------------------------------------------------
 
-            const formData =
-                new FormData(
-                    predictionForm);
+        analyzeButton.textContent =
+            "Analyzing...";
+
+        loadingMessage.hidden =
+            false;
+
         try
+        {
+            // Keep dates as strings and omit unavailable optional measurements.
+            const formData = new FormData(predictionForm);
+            const features = {
+                time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone
+            };
 
-            const features =
-                {};
+            for (const [name, value] of formData.entries()) {
+                if (name === "date") {
+                    features[name] = String(value);
+                    continue;
+                }
 
+                if (String(value).trim() === "") {
+                    continue;
+                }
 
-            for (const [name, value]
-                of formData.entries())
-            {
-                const numericValue =
-                    Number(value);
-
-
-                if (!Number.isFinite(
-                        numericValue))
-                {
-                    throw new Error(
-                        `Invalid value entered for ${name}.`);
-            for (const [name, value]
-                of formData.entries())
-
-                features[name] =
-                    numericValue;
+                const numericValue = Number(value);
+                if (!Number.isFinite(numericValue)) {
+                    throw new Error(`Invalid value entered for ${name}.`);
+                }
+                features[name] = numericValue;
             }
 
-
-            console.log(
-                "Prediction request:",
-                features);
-
-
-            // ----------------------------------------------------
-            // ASP.NET endpoint:
-            //
-            // Azure ML
-            // → Foundry
-            // → PostgreSQL
-            // ----------------------------------------------------
-
-                    numericValue;
-            }
-
-
-            console.log(
-                "Prediction request:",
-                features);
-
-
-            // ----------------------------------------------------
-            // ASP.NET endpoint:
-            //
-            // Azure ML
-            // → Foundry
-            // → PostgreSQL
-            // ----------------------------------------------------
-
+            // ASP.NET converts these fields into the typed V16 request.
             const response =
                 await fetch(
                     "/api/predictions/predict-and-explain",
@@ -1135,12 +1273,10 @@
                             "POST",
 
                         headers:
-
-            console.log(
-                "Prediction response:",
-                responseText);
-
-
+                        {
+                            "Content-Type":
+                                "application/json"
+                        },
 
                         body:
                             JSON.stringify(
@@ -1153,12 +1289,6 @@
             console.log(
                 "Prediction status:",
                 response.status);
-
-
-            console.log(
-                "Prediction response:",
-                responseText);
-
 
             let data;
 
@@ -1227,6 +1357,7 @@
                 data.explanation ??
                 "No explanation was returned.";
 
+            renderAnomalyDetection(predictionResult, { source: "Manual Entry", date: features.date });
 
             displayPerformance(
                 predictionResult
@@ -1261,452 +1392,150 @@
                 error);
 
             errorMessage.textContent =
+                error.message ??
+                "Something went wrong.";
 
-    // ============================================================
-    // LOAD SAVED HISTORY
-    // ============================================================
-
-    async function loadHistory()
-    {
-        const historyStatus =
-            document.getElementById(
-                "historyStatus");
-
-
-        const historyTableWrap =
-            document.getElementById(
-                "historyTableWrap");
-
-
-        const historyBody =
-            document.getElementById(
-                "historyBody");
-
-
-        historyStatus.textContent =
-            "Loading prediction history...";
-
-
-        try
+            errorMessage.style.display =
+                "block";
+        }
+        finally
         {
-            const response =
-                await fetch(
-                    "/api/predictions/history",
-                    {
-                        method:
-                            "GET",
-
-                        headers:
-                        {
-                            "Accept":
-                                "application/json"
-                        }
-                    });
-
-
-            const responseText =
-                await response.text();
-
-
-            console.log(
-                "History HTTP status:",
-                response.status);
-
-
-            console.log(
-                "History response:",
-                responseText);
-
-
-            if (!response.ok)
-            {
-                throw new Error(
-                    `History request failed: HTTP ${response.status}`);
-            }
-
-
-            const history =
-                JSON.parse(
-                    responseText);
-
-
-            historyBody.replaceChildren();
-
-
-            // ----------------------------------------------------
-            // NO HISTORY
-            // ----------------------------------------------------
-
-            if (!history ||
-                history.length === 0)
-            {
-                historyStatus.textContent =
-                    "No saved predictions yet.";
-
-
-                historyTableWrap.hidden =
-                    true;
-
-
-                trendsSection.style.display =
-                    "none";
-
-
-
-
-
-                "History response:",
-                responseText);
-
-
-            // ----------------------------------------------------
-            // HISTORY EXISTS
-            // ----------------------------------------------------
-
-            historyStatus.textContent =
-                `${history.length} saved prediction(s)`;
-
-
-            historyTableWrap.hidden =
+            analyzeButton.disabled =
                 false;
 
+            analyzeButton.textContent =
+                "Analyze My Health Data";
 
-            // History endpoint currently returns newest first.
-
-            for (const item of history)
-            {
-                const row =
-                    document.createElement(
-                        "tr");
-
-
-                appendCell(
-                    row,
-                    formatTableDate(
-                        item.createdAt));
-
-
-                appendCell(
-                    row,
-                    formatWholeNumber(
-                        item.bpm));
-
-
-                appendCell(
-                    row,
-                    formatWholeNumber(
-                        item.steps));
-
-
-                appendCell(
-                    row,
-                    formatWholeNumber(
-                        item.calories));
-
-
-                appendCell(
-                    row,
-                    Number(
-                        item.stressScore
-                    ).toFixed(2));
-
-
-                appendCell(
-                    row,
-                    Number(
-                        item.sleepEfficiencyNextNight
-                    ).toFixed(2) + "%");
-
-
-                historyBody.appendChild(
-                    row);
-            }
-
-
-            // ----------------------------------------------------
-            // BUILD ANALYTICS DASHBOARD
-            // ----------------------------------------------------
-
-            renderTrendCharts(
-                history);
-        }
-        catch (error)
-        {
-            console.error(
-                "History error:",
-                error);
-
-
-            historyStatus.textContent =
-                "Could not load prediction history.";
-
-
-            historyTableWrap.hidden =
+            loadingMessage.hidden =
                 true;
+        }
+    }
 
+    // Phase 6: missing measurements remain null; never coerce null into zero.
+    const nyxNumber = value => typeof value === "number" && Number.isFinite(value) ? value : null;
+    const nyxFormat = (value, decimals = 0, suffix = "") =>
+        nyxNumber(value) === null ? "N/A" : value.toLocaleString(undefined, {
+            minimumFractionDigits: decimals, maximumFractionDigits: decimals
+        }) + suffix;
+    const nyxVerified = row => typeof row?.measurementDate === "string" &&
+        /^\d{4}-\d{2}-\d{2}$/.test(row.measurementDate) &&
+        typeof row.modelVersion === "string" && !!row.modelVersion &&
+        nyxNumber(row.stressScore) !== null && row.stressScore >= 1 && row.stressScore <= 5 &&
+        nyxNumber(row.sleepEfficiencyNextNight) !== null && row.sleepEfficiencyNextNight >= 0 && row.sleepEfficiencyNextNight <= 100;
+    function nyxRestoreAnomaly(row) {
+        const section = document.getElementById("nyxAnomalySection");
+        if (section) section.hidden = true;
+        if (!nyxVerified(row) || !row.anomalyDetectionJson ||
+            typeof window.renderAnomalyDetection !== "function") return;
+        try {
+            window.renderAnomalyDetection({
+                model_version: row.modelVersion,
+                predictions: {stress_score: row.stressScore, sleep_efficiency_next_night: row.sleepEfficiencyNextNight},
+                anomaly_detection: JSON.parse(row.anomalyDetectionJson),
+                input_summary: row.inputSummaryJson ? JSON.parse(row.inputSummaryJson) : null,
+                selected_inputs: row.selectedInputsJson ? JSON.parse(row.selectedInputsJson) : null
+            }, {source: row.inputSource, date: row.measurementDate});
+        } catch (_) {
+            if (section) section.hidden = true;
+        }
+    }
+    // Each chart point is the latest saved prediction for that measurement day.
+    // Keep a calendar-day axis (30 days ending at the most recent measurement date).
+    function nyxDailySeries(history) {
+        const byDate = new Map();
+        for (const row of history) {
+            if (nyxVerified(row) && !byDate.has(row.measurementDate))
+                byDate.set(row.measurementDate, row);
+        }
+        const dates = [...byDate.keys()].sort();
+        if (!dates.length) return [];
+        const end = new Date(dates.at(-1) + "T00:00:00Z");
+        const start = new Date(end);
+        start.setUTCDate(start.getUTCDate() - 29);
+        const first = new Date(dates[0] + "T00:00:00Z");
+        if (first > start) start.setTime(first.getTime());
+        const rows = [];
+        for (let day = new Date(start); day <= end; day.setUTCDate(day.getUTCDate() + 1)) {
+            const date = day.toISOString().slice(0, 10);
+            rows.push(byDate.get(date) ?? {measurementDate: date});
+        }
+        return rows;
+    }
+    let nyxHistoryRequest = 0;
+    async function loadHistory() {
+        const request = ++nyxHistoryRequest;
+        const status = document.getElementById("historyStatus");
+        const wrap = document.getElementById("historyTableWrap");
+        const body = document.getElementById("historyBody");
+        status.textContent = "Loading prediction history...";
+        try {
+            const response = await fetch("/api/predictions/history", {
+                credentials: "same-origin", cache: "no-store", headers: {Accept: "application/json"}
+            });
+            if (!response.ok || response.redirected) throw new Error("History request failed");
+            const history = await response.json();
+            if (!Array.isArray(history)) throw new Error("Unexpected history format");
+            if (request !== nyxHistoryRequest) return;
+            body.replaceChildren();
+            if (!history.length) {
+                status.textContent = "No saved predictions yet.";
+                wrap.hidden = true;
+                trendsSection.style.display = "none";
+                destroyCharts();
+                nyxRestoreAnomaly(null);
+                return;
+            }
+            status.textContent = `${history.length} saved prediction(s). Unknown records are kept but excluded from the dated V16 charts.`;
+            wrap.hidden = false;
+            for (const item of history) {
+                const row = document.createElement("tr");
+                const valid = nyxVerified(item);
+                appendCell(row, item.measurementDate ?? "N/A");
+                appendCell(row, formatTableDate(item.createdAt));
+                appendCell(row, item.inputSource ?? "Unknown");
+                appendCell(row, valid ? nyxFormat(item.bpm, 1) : "N/A");
+                appendCell(row, valid ? nyxFormat(item.steps) : "N/A");
+                appendCell(row, valid ? nyxFormat(item.calories, 1) : "N/A");
+                appendCell(row, valid ? nyxFormat(item.observedSleepEfficiency, 1, "%") : "N/A");
+                appendCell(row, valid ? nyxFormat(item.stressScore, 2) : "N/A");
+                appendCell(row, valid ? nyxFormat(item.sleepEfficiencyNextNight, 2, "%") : "N/A");
+                body.appendChild(row);
+            }
+            nyxRestoreAnomaly(history[0]);
+            renderTrendCharts(history);
+        } catch (_) {
+            if (request !== nyxHistoryRequest) return;
+            status.textContent = "Could not load prediction history. Refresh to retry.";
+            wrap.hidden = true;
+            trendsSection.style.display = "none";
+            destroyCharts();
+            // Keep any immediately rendered successful prediction visible.
+        }
+    }
 
-            trendsSection.style.display =
-                "none";
-
-
-                appendCell(
-                    row,
-                    formatWholeNumber(
-        if (!history ||
-            history.length === 0)
-        {
-            trendsSection.style.display =
-                "none";
-
+    function renderTrendCharts(history)
+    {
+        const latest = history[0];
+        const chronological = nyxDailySeries(history);
+        destroyCharts();
+        if (!chronological.length) {
+            trendsSection.style.display = "none";
             return;
         }
-
-
-        if (typeof Chart === "undefined")
-        {
-            console.error(
-                "Chart.js did not load.");
-
-
-                appendCell(
-
-
-        trendsSection.style.display =
-            "block";
-
-
-        // --------------------------------------------------------
-        // Database returns newest first.
-        //
-        // Charts should visually move:
-        //
-        // OLD → NEW
-        // --------------------------------------------------------
-
-        const chronological =
-            [...history].sort(
-                (a, b) =>
-                    new Date(
-                        a.createdAt) -
-                    new Date(
-                        b.createdAt)
-            );
-
-
-        const latest =
-            chronological[
-                chronological.length - 1];
-
-        const latestAiExplanation =
- 	    document.getElementById( "latestAiExplanation");
-
-
-	if (latest.aiExplanation && latest.aiExplanation.trim() !== ""){
-    		latestAiExplanation.textContent = latest.aiExplanation;
-	}
-	else{
-    		latestAiExplanation.textContent ="No AI explanation was saved for the latest prediction.";
-	}
-
-
-        // --------------------------------------------------------
-        // UPDATE KPI CARDS
-        // --------------------------------------------------------
-
-        document
-            .getElementById(
-                "latestStress")
-            .textContent =
-
-            Number(
-                latest.stressScore
-            ).toFixed(2);
-
-
-        document
-            .getElementById(
-                "latestSleep")
-            .textContent =
-
-            Number(
-                latest.sleepEfficiencyNextNight
-            ).toFixed(1) + "%";
-
-
-        document
-            .getElementById(
-                "latestSteps")
-            .textContent =
-
-            Number(
-                latest.steps
-            ).toLocaleString();
-
-
-        document
-            .getElementById(
-                "latestBpm")
-            .textContent =
-
-            Number(
-                latest.bpm
-            ).toFixed(0);
-
-
-        // --------------------------------------------------------
-        // CHART DATA
-        // --------------------------------------------------------
-
-        const labels =
-            chronological.map(
-                item =>
-                    formatChartDate(
-                        item.createdAt)
-            );
-
-
-        const stressValues =
-            chronological.map(
-                item =>
-                    Number(
-                        item.stressScore)
-            );
-
-
-        const sleepValues =
-            chronological.map(
-                item =>
-                    Number(
-                        item.sleepEfficiencyNextNight)
-            );
-
-
-        const stepValues =
-            chronological.map(
-                item =>
-                    Number(
-                        item.steps)
-            );
-
-
-        const bpmValues =
-            chronological.map(
-                item =>
-                    Number(
-                        item.bpm)
-            );
-
-
-        // --------------------------------------------------------
-        // REMOVE OLD CHARTS
-        // --------------------------------------------------------
-
-        destroyCharts();
-
-
-        // ========================================================
-        // STRESS CHART
-        // ========================================================
-
-        // UPDATE KPI CARDS
-        // --------------------------------------------------------
-
-        document
-            .getElementById(
-                "latestStress")
-            .textContent =
-
-            Number(
-                latest.stressScore
-            ).toFixed(2);
-
-
-        document
-            .getElementById(
-                "latestSleep")
-            .textContent =
-
-            "rgba(92, 107, 192, 0.30)");
-
-
-            ).toFixed(1) + "%";
-
-            "rgba(92, 107, 192, 0.02)");
-
-
-            .getElementById(
-                "latestSteps")
-            .textContent =
-
-            Number(
-                latest.steps
-            ).toLocaleString();
-
-
-        document
-            .getElementById(
-                "latestBpm")
-            .textContent =
-
-            Number(
-                latest.bpm
-            ).toFixed(0);
-
-
-        // --------------------------------------------------------
-        // CHART DATA
-        // --------------------------------------------------------
-
-        const labels =
-            chronological.map(
-                item =>
-                    formatChartDate(
-                        item.createdAt)
-            );
-
-
-        const stressValues =
-            chronological.map(
-                item =>
-                    Number(
-                        item.stressScore)
-            );
-
-
-        const sleepValues =
-            chronological.map(
-                item =>
-                    Number(
-                        item.sleepEfficiencyNextNight)
-            );
-
-
-        const stepValues =
-            chronological.map(
-                item =>
-                    Number(
-                        item.steps)
-            );
-
-
-        const bpmValues =
-            chronological.map(
-                item =>
-                    Number(
-                        item.bpm)
-            );
-
-
-        // --------------------------------------------------------
-        // REMOVE OLD CHARTS
-        // --------------------------------------------------------
-
-        destroyCharts();
-
-
-        // ========================================================
-        // STRESS CHART
-        // ========================================================
+        trendsSection.style.display = "block";
+        const valid = nyxVerified(latest);
+        document.getElementById("latestAiExplanation").textContent =
+            valid && latest.aiExplanation?.trim() ? latest.aiExplanation : "No verified AI explanation for the latest saved prediction.";
+        document.getElementById("latestStress").textContent = valid ? nyxFormat(latest.stressScore, 2) : "N/A";
+        document.getElementById("latestSleep").textContent = valid ? nyxFormat(latest.sleepEfficiencyNextNight, 1, "%") : "N/A";
+        document.getElementById("latestSteps").textContent = valid ? nyxFormat(latest.steps) : "N/A";
+        document.getElementById("latestBpm").textContent = valid ? nyxFormat(latest.bpm, 1) : "N/A";
+        if (typeof Chart === "undefined") return;
+        const labels = chronological.map(item => item.measurementDate);
+        const stressValues = chronological.map(item => nyxNumber(item.stressScore));
+        const sleepValues = chronological.map(item => nyxNumber(item.sleepEfficiencyNextNight));
+        const stepValues = chronological.map(item => nyxNumber(item.steps));
+        const bpmValues = chronological.map(item => nyxNumber(item.bpm));
 
         const stressCanvas =
             document.getElementById(
@@ -1726,13 +1555,11 @@
 
         stressGradient.addColorStop(
             0,
-            "rgba(92, 107, 192, 0.30)");
-
+            "rgba(0, 0, 0, 0.30)");
 
         stressGradient.addColorStop(
             1,
-            "rgba(92, 107, 192, 0.02)");
-
+            "rgba(0, 0, 0, 0.02)");
 
         stressChart =
             new Chart(
@@ -2639,6 +2466,5 @@
     }
 
     loadHistory();
-
 
 </script>

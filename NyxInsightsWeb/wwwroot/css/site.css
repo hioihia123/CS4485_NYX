@@ -38,8 +38,8 @@ body {
 .nyx-nav-txt {
     color: white !important;
     font-family: "Inter", sans-serif;
-    font-size: 22px;
-    font-weight: bold;
+    font-size: 20px;
+    font-weight: 400;
     text-decoration: none;
 }
 
@@ -170,11 +170,8 @@ body {
 }
 
 .nyx-home-body {
-    padding-top: 90px;
-    display: flex;
-    flex-direction: column;
-    gap: 100px;
-    align-items: center;
+    margin: 90px auto 70px;
+    max-width: 1056px;
 }
 
 .hsection {
@@ -183,12 +180,22 @@ body {
     gap: 16px;
 }
 
-.hsection-head {
+.hsection-title {
     color: #FFF;
     font-size: 32px;
     font-style: normal;
     font-weight: 700;
     line-height: normal;
+    margin-bottom: 16px;
+}
+
+.hsection-head {
+    color: #1E1E1E;
+    font-size: 28px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: normal;
+    margin-bottom: 16px;
 }
 
 .hsection-body {

@@ -45,7 +45,7 @@ namespace NyxInsightsWeb.Models
 
         public double? Calories { get; set; }
 
-        public double SleepEfficiency { get; set; }
+        //public double SleepEfficiency { get; set; }
 
         public double StressScore { get; set; }
 

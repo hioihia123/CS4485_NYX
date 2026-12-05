@@ -358,7 +358,7 @@ namespace NyxInsightsWeb.Controllers
 
                         x.Calories,
 
-                        x.SleepEfficiency,
+                        //x.SleepEfficiency,
 
                         x.StressScore,
 
