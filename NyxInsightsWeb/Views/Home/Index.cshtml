@@ -1,829 +1,25 @@
 @{
-    ViewData["Title"] = "Nyx Insights Dashboard";
+    ViewData["Title"] = "Home Page";
 }
 
-<link rel="stylesheet" href="~/css/nyx-anomaly.css" asp-append-version="true" />
-
-<link rel="stylesheet" href="~/css/nyx-wearable.css" asp-append-version="true" />
-
-<style>
-    :root {
-        --nyx-bg: #f5f5f5;
-        --nyx-card: #ffffff;
-        --nyx-border: #e5e5e5;
-        --nyx-text: #000000;
-        --nyx-muted: #595959;
-        --nyx-primary: #000000;
-        --nyx-primary-dark: #000000;
-        --nyx-success: #14855f;
-        --nyx-danger: #b42318;
-        --nyx-warning-bg: #fff9eb;
-        --nyx-warning-border: #f0dda6;
-    }
-
-    body {
-        background: var(--nyx-bg);
-    }
-
-    .nyx-dashboard {
-        max-width: 1240px;
-        margin: 34px auto 70px;
-        padding: 0 22px;
-        color: var(--nyx-text);
-    }
-
-    .nyx-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        gap: 24px;
-        margin-bottom: 28px;
-    }
-
-    .nyx-header h1 {
-        margin: 0 0 7px;
-        font-size: 32px;
-        font-weight: 750;
-        letter-spacing: -0.7px;
-    }
-
-    .nyx-header p {
-        margin: 0;
-    }
-
-    .nyx-muted {
-        color: var(--nyx-muted);
-        line-height: 1.65;
-    }
-
-    .nyx-card {
-        background: var(--nyx-card);
-        border: 1px solid var(--nyx-border);
-        border-radius: 18px;
-        padding: 26px;
-        margin-bottom: 24px;
-        box-shadow:
-            0 1px 2px rgba(0, 0, 0, 0.03),
-            0 6px 22px rgba(0, 0, 0, 0.04);
-    }
-
-    .nyx-card h2 {
-        margin: 0 0 7px;
-        font-size: 21px;
-        letter-spacing: -0.2px;
-    }
-
-    .nyx-section-title {
-        margin-top: 28px;
-        padding-bottom: 10px;
-        border-bottom: 1px solid var(--nyx-border);
-        font-size: 14px;
-        font-weight: 700;
-        color: #000000;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-    }
-
-    .nyx-form-grid {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 18px;
-        margin-top: 19px;
-    }
-
-    .nyx-field {
-        display: flex;
-        flex-direction: column;
-        gap: 7px;
-    }
-
-    .nyx-field label {
-        font-size: 14px;
+@{
+    ViewData["Title"] = "Nyx Insights Dashboard";
+}
+       CHARTS
         font-weight: 650;
-    }
-
-    .nyx-field small {
-        font-size: 12px;
-        color: var(--nyx-muted);
-    }
-
-    .nyx-field input {
-        width: 100%;
-        box-sizing: border-box;
-        border: 1px solid #d5d5d5;
-        border-radius: 10px;
-        padding: 12px 13px;
-        font-size: 15px;
-        background: #fafafa;
-        transition:
-            border-color 0.15s ease,
-            box-shadow 0.15s ease,
-            background 0.15s ease;
-    }
-
-    .nyx-field input:focus {
-        outline: none;
-        border-color: #000000;
-        background: #ffffff;
-        box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.10);
-    }
-
-    .nyx-actions {
-        margin-top: 24px;
-        display: flex;
-        align-items: center;
-        gap: 16px;
-        flex-wrap: wrap;
-    }
-
-    .nyx-button {
-        border: none;
-        border-radius: 10px;
-        padding: 13px 20px;
-        font-size: 15px;
-        font-weight: 650;
-        cursor: pointer;
-        transition:
-            transform 0.12s ease,
-            background 0.15s ease,
-            box-shadow 0.15s ease;
-    }
-
-    .nyx-button:hover:not(:disabled) {
-        transform: translateY(-1px);
-    }
-
-    .nyx-primary {
-        color: #ffffff;
-        background: var(--nyx-primary);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.20);
-    }
-
-    .nyx-primary:hover:not(:disabled) {
-        background: var(--nyx-primary-dark);
-    }
-
-    .nyx-primary:disabled {
-        opacity: 0.6;
-        cursor: wait;
-    }
-
-    .nyx-warning {
-        margin-top: 20px;
-        background: var(--nyx-warning-bg);
-        border: 1px solid var(--nyx-warning-border);
-        border-radius: 11px;
-        padding: 14px 16px;
-        line-height: 1.6;
-        font-size: 13px;
-    }
-
-    .nyx-error,
-    .nyx-success {
-        display: none;
-        margin-top: 18px;
-        padding: 14px 16px;
-        border-radius: 10px;
-        line-height: 1.55;
-    }
-
-    .nyx-error {
-        color: var(--nyx-danger);
-        background: #fff4f2;
-        border: 1px solid #f4c5be;
-        white-space: pre-wrap;
-    }
-
-    .nyx-success {
-        color: #166b4d;
-        background: #effaf5;
-        border: 1px solid #b9e3d0;
-    }
-
-    .nyx-results {
-        display: none;
-    }
-
-    .nyx-score-grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 18px;
-        margin-top: 22px;
-    }
-
-    .nyx-score {
-        border: 1px solid var(--nyx-border);
-        border-radius: 15px;
-        padding: 23px;
-        background: linear-gradient(
-            145deg,
-            #fafafa 0%,
-            #f5f5f5 100%
-        );
-    }
-
-    .nyx-score-label {
-        color: var(--nyx-muted);
-        font-size: 13px;
-        font-weight: 600;
-        margin-bottom: 8px;
-    }
-
-    .nyx-score-value {
-        font-size: 36px;
-        font-weight: 760;
-        letter-spacing: -1px;
-        color: #000000;
-    }
-
-    .nyx-explanation {
-        margin-top: 18px;
-        line-height: 1.75;
-        white-space: pre-wrap;
-        overflow-wrap: anywhere;
-    }
-
-    .nyx-kpi-grid {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 16px;
-        margin-top: 22px;
-        margin-bottom: 30px;
-    }
-
-    .nyx-kpi {
-        padding: 20px;
-        border-radius: 15px;
-        border: 1px solid var(--nyx-border);
-        background: #fafafa;
-    }
-
-    .nyx-kpi-label {
-        color: var(--nyx-muted);
-        font-size: 12px;
-        font-weight: 650;
-        text-transform: uppercase;
-        letter-spacing: 0.45px;
-        margin-bottom: 10px;
-    }
-
-    .nyx-kpi-value {
-        font-size: 28px;
-        font-weight: 750;
-        letter-spacing: -0.6px;
-    }
-
-    .nyx-kpi-subtitle {
-        margin-top: 7px;
-        color: var(--nyx-muted);
-        font-size: 12px;
-    }
-
-    .nyx-chart-grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 20px;
-    }
-
-    .nyx-chart-card {
-        border: 1px solid var(--nyx-border);
-        border-radius: 16px;
-        padding: 20px;
-        background: #ffffff;
-    }
-
-    .nyx-chart-card-wide {
-        grid-column: 1 / -1;
-    }
-
-    .nyx-chart-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        gap: 15px;
-        margin-bottom: 18px;
-    }
-
-    .nyx-chart-title {
-        margin: 0 0 4px;
-        font-size: 16px;
-        font-weight: 700;
-    }
-
-    .nyx-chart-description {
-        margin: 0;
-        color: var(--nyx-muted);
-        font-size: 12px;
-        line-height: 1.5;
-    }
-
-    .nyx-chart-badge {
-        flex-shrink: 0;
-        padding: 6px 10px;
-        border-radius: 999px;
-        background: #eeeeee;
-        color: #000000;
-        font-size: 11px;
-        font-weight: 650;
-    }
-
-    .nyx-chart-container {
-        position: relative;
-        width: 100%;
-        height: 330px;
-    }
-
-    .nyx-chart-card-wide .nyx-chart-container {
-        height: 360px;
-    }
-
-    .nyx-table-wrap {
-        overflow-x: auto;
-        border: 1px solid var(--nyx-border);
-        border-radius: 13px;
-        margin-top: 18px;
-    }
-
-    .history-table {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 13px;
-    }
-
-    .history-table th {
-        padding: 13px 15px;
-        background: #f8f8f8;
-        text-align: left;
-        color: #000000;
-        font-weight: 700;
-        border-bottom: 1px solid var(--nyx-border);
-        white-space: nowrap;
-    }
-
-    .history-table td {
-        padding: 13px 15px;
-        border-bottom: 1px solid #eeeeee;
-        white-space: nowrap;
-    }
-
-    .history-table tbody tr:last-child td {
-        border-bottom: none;
-    }
-
-    .history-table tbody tr:hover {
-        background: #fafafa;
-    }
-
-    .performance-table {
-        width: 100%;
-        border-collapse: collapse;
-        margin-top: 16px;
-        font-size: 14px;
-    }
-
-    .performance-table th,
-    .performance-table td {
-        padding: 12px;
-        border-bottom: 1px solid var(--nyx-border);
-        text-align: left;
-    }
-
-    .performance-table th {
-        color: #000000;
-    }
-
-    @@media (max-width: 950px) {
-        .nyx-kpi-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-
-        .nyx-form-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-    }
-
-    @@media (max-width: 760px) {
-        .nyx-chart-grid {
-            grid-template-columns: 1fr;
-        }
-
-        .nyx-chart-card-wide {
-            grid-column: auto;
-        }
-
-        .nyx-chart-container,
-        .nyx-chart-card-wide .nyx-chart-container {
-            height: 310px;
-        }
-
-        .nyx-score-grid {
-            grid-template-columns: 1fr;
-        }
-    }
-
-    @@media (max-width: 560px) {
-        .nyx-dashboard {
-            padding: 0 12px;
-            margin-top: 20px;
-        }
-
-        .nyx-card {
-            padding: 18px;
-            border-radius: 14px;
-        }
-
-        .nyx-form-grid,
-        .nyx-kpi-grid {
-            grid-template-columns: 1fr;
-        }
-
-        .nyx-header h1 {
-            font-size: 27px;
-        }
-    }
-
-    .nyx-input-tabs {
-        display: flex;
-        gap: 10px;
-        margin-bottom: 16px;
-        flex-wrap: wrap;
-    }
-
-    .nyx-mode-tab {
-        border: 1px solid var(--nyx-border);
-        border-radius: 10px;
-        background: var(--nyx-card);
-        color: var(--nyx-muted);
-        padding: 12px 20px;
-        font: inherit;
-        font-weight: 650;
-        cursor: pointer;
-    }
-
-    .nyx-mode-tab:hover {
-        background: #eeeeee;
-    }
-
-    .nyx-mode-tab[aria-selected="true"] {
-        background: var(--nyx-primary);
-        border-color: var(--nyx-primary);
-        color: #fff;
-    }
-
-    .nyx-mode-tab:focus-visible,
-    .nyx-google-connect:focus-visible {
-        outline: 3px solid #000000;
-        outline-offset: 3px;
-    }
-
-    #nyx-manual-panel[hidden],
-    #nyx-google-panel[hidden] {
-        display: none !important;
-    }
-
-    .nyx-google-info {
-        margin-top: 22px;
-        padding: 18px 20px;
-        border: 1px solid var(--nyx-border);
-        border-radius: 12px;
-        background: #f8f8f8;
-    }
-
-    .nyx-google-info h3 {
-        margin: 0 0 12px;
-        font-size: 16px;
-    }
-
-    .nyx-google-info ol {
-        margin: 0;
-        padding-left: 21px;
-        color: var(--nyx-muted);
-        line-height: 1.8;
-    }
-
-    .nyx-google-connect {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 12px;
-        min-height: 50px;
-        padding: 12px 20px;
-        background: #ffffff;
-        border: 1px solid #dadce0;
-        border-radius: 10px;
-        color: #202124;
-        font-size: 15px;
-        font-weight: 650;
-        line-height: 1.2;
-        text-decoration: none;
-        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.07);
-    }
-
-    .nyx-google-connect svg {
-        width: 22px;
-        height: 22px;
-        flex-shrink: 0;
-    }
-
-    .nyx-google-connect:hover {
-        background: #f8f8f8;
-        border-color: #bdbdbd;
-        color: #202124;
-        text-decoration: none;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.10);
-    }
-
-    .nyx-google-connect:active {
-        transform: translateY(0);
-    }
-
-    .nyx-google-note {
-        margin-top: 18px;
-        font-size: 13px;
-    }
-
-    .nyx-google-status {
-        margin-top: 22px;
-        padding: 13px 16px;
-        border: 1px solid var(--nyx-border);
-        border-radius: 10px;
-        background: #f8f8f8;
-        color: var(--nyx-muted);
-        font-size: 14px;
-        line-height: 1.5;
-    }
-
-    .nyx-google-status.is-connected {
-        background: #effaf5;
-        border-color: #b9e3d0;
-        color: #166b4d;
-    }
-
-    .nyx-google-actions[hidden] {
-        display: none !important;
-    }
-
-    .nyx-sync-card {
-        margin-top: 24px;
-        padding: 22px;
-        border-radius: 16px;
-        border: 1px solid #dddddd;
-        background: linear-gradient(150deg, #ffffff 0%, #f6f6f6 100%);
-    }
-
-    .nyx-sync-heading {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        margin-bottom: 18px;
-    }
-
-    .nyx-sync-symbol {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        height: 44px;
-        width: 44px;
-        border-radius: 13px;
-        background: #eeeeee;
-        color: #000000;
-    }
-
-    .nyx-sync-heading h3 {
-        font-size: 17px;
-        margin: 0;
-        font-weight: 750;
-    }
-
-    .nyx-sync-controls {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 14px;
-        align-items: end;
-    }
-
-    .nyx-sync-date {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-        flex: 0 0 auto;
-    }
-
-    .nyx-sync-date label {
-        font-size: 13px;
-        font-weight: 650;
-        color: #000000;
-    }
-
-    .nyx-sync-date input {
-        border: 1px solid #d1d1d1;
-        border-radius: 10px;
-        padding: 12px 13px;
-        font: inherit;
-        font-size: 14px;
-        background: white;
-        color: #000000;
-    }
-
-    .nyx-sync-button {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-        min-height: 48px;
-        padding: 12px 21px;
-        border: 1px solid rgba(0, 0, 0, 0.46);
-        border-radius: 12px;
-        background: rgba(0, 0, 0, 0.045);
-        color: #000000;
-        font: inherit;
-        font-size: 14px;
-        font-weight: 700;
-        line-height: 1.2;
-        cursor: pointer;
-        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
-        backdrop-filter: blur(8px);
-        -webkit-backdrop-filter: blur(8px);
-        transition: background 0.2s ease, border-color 0.2s ease,
-                    color 0.2s ease, box-shadow 0.2s ease,
-                    transform 0.2s ease;
-    }
-
-    .nyx-sync-button svg {
-        width: 18px;
-        height: 18px;
-        flex-shrink: 0;
-    }
-
-    .nyx-sync-button:hover:not(:disabled) {
-        background: rgba(0, 0, 0, 0.14);
-        border-color: #000000;
-        color: #000000;
-        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.13);
-        transform: translateY(-1px);
-    }
-
-    .nyx-sync-button:active:not(:disabled) {
-        background: rgba(0, 0, 0, 0.20);
-        transform: translateY(0);
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-    }
-
-    .nyx-sync-button:disabled {
-        cursor: progress;
-        opacity: 0.68;
-        transform: none;
-        box-shadow: none;
-    }
-
-    .nyx-sync-button:focus-visible,
-    .nyx-sync-date input:focus-visible {
-        outline: 3px solid rgba(0, 0, 0, 0.35);
-        outline-offset: 3px;
-    }
-
-    .nyx-sync-button.is-loading svg {
-        animation: nyx-spin 0.9s linear infinite;
-    }
-
-    @@keyframes nyx-spin {
-        to { transform: rotate(360deg); }
-    }
-
-    @@media (prefers-reduced-motion: reduce) {
-        .nyx-sync-button {
-            transition: none;
-        }
-
-        .nyx-sync-button.is-loading svg {
-            animation: none;
-        }
-    }
-
-    .nyx-sync-feedback {
-        margin-top: 16px;
-        padding: 12px 14px;
-        border-radius: 10px;
-        font-size: 13px;
-        line-height: 1.6;
-        background: #eeeeee;
-        color: #000000;
-    }
-
-    .nyx-sync-feedback.is-error {
-        background: #fff4f2;
-        color: #a3291b;
-    }
-
-    .nyx-sync-results {
-        border-top: 1px solid #e3e3e3;
-        margin-top: 19px;
-        padding-top: 17px;
-    }
-
-    .nyx-sync-summary {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 12px;
-        margin: 12px 0 18px;
-    }
-
-    .nyx-sync-stat {
-        padding: 14px;
-        border: 1px solid #e1e1e1;
-        border-radius: 11px;
-        background: #fff;
-    }
-
-    .nyx-sync-stat strong {
-        display: block;
-        font-size: 21px;
-        color: #000000;
-        margin-top: 6px;
-    }
-
-    .nyx-sync-table-wrap {
-        max-height: 300px;
-        overflow: auto;
-        border: 1px solid #e1e1e1;
-        border-radius: 11px;
-        background: #fff;
-    }
-
-    .nyx-sync-table {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 13px;
-    }
-
-    .nyx-sync-table th,
-    .nyx-sync-table td {
-        text-align: left;
-        border-bottom: 1px solid #eeeeee;
-        padding: 11px 14px;
-    }
-
-    .nyx-sync-table th {
-        background: #f8f8f8;
-        position: sticky;
-        top: 0;
-    }
-
-    @@media (max-width: 600px) {
-        .nyx-sync-controls { align-items: stretch; }
-        .nyx-sync-date, .nyx-sync-button { width: 100%; }
-        .nyx-sync-summary { grid-template-columns: 1fr; }
-    }
-
-    /* NYX monochrome theme: controls retain accessible text contrast. */
-    .nyx-dashboard { color: #000; }
-    .nyx-dashboard .nyx-mode-tab { color: #000; }
-    .nyx-dashboard .nyx-mode-tab:hover,
-    .nyx-dashboard .nyx-mode-tab[aria-selected="true"] {
-        background: #000; border-color: #000; color: #fff;
-    }
-    .nyx-dashboard .nyx-primary,
-    .nyx-dashboard .nyx-primary:hover:not(:disabled),
-    .nyx-dashboard .nyx-primary:active:not(:disabled) {
-        background: #000; color: #fff;
-    }
-    .nyx-dashboard .nyx-sync-button {
-        background: #fff; border-color: #999; color: #000;
-    }
-    .nyx-dashboard .nyx-sync-button:hover:not(:disabled),
-    .nyx-dashboard .nyx-sync-button:active:not(:disabled) {
-        background: #000; border-color: #000; color: #fff;
-    }
-    .nyx-dashboard .nyx-mode-tab:focus-visible,
-    .nyx-dashboard .nyx-primary:focus-visible,
-    .nyx-dashboard .nyx-sync-button:focus-visible,
-    .nyx-dashboard .nyx-google-connect:focus-visible,
-    .nyx-dashboard .nyx-sync-date input:focus-visible {
-        outline: 2px solid #000; outline-offset: 3px;
-    }
-    .nyx-dashboard .nyx-chart-badge,
-    .nyx-dashboard .nyx-sync-symbol {
-        background: #eee; color: #000;
-    }
-    .nyx-dashboard .nyx-score-value,
-    .nyx-dashboard .nyx-kpi-value,
-    .nyx-dashboard .nyx-sync-stat strong { color: #000; }
-
-</style>
-
 <div class="nyx-dashboard">
-
-    <header class="nyx-header">
-
+        .nyx-header h1 {
+    <div class="nyx-input-tabs" role="tablist" aria-label="Health input method">
+        <button type="button" id="nyx-manual-tab" class="nyx-mode-tab"
+                role="tab" aria-selected="true" aria-controls="nyx-manual-panel">
+            Manual Entry
+        </button>
+        <button type="button" id="nyx-google-tab" class="nyx-mode-tab"
+                role="tab" aria-selected="false" aria-controls="nyx-google-panel" tabindex="-1">
+            Google Health
+        </button>
+    </div>
         <div>
-            <h1>Nyx Insights</h1>
-
-            <p class="nyx-muted">
-                AI-assisted stress and next-night sleep insights
-                based on wearable health data.
-            </p>
-        </div>
-
     </header>
 
     <div class="nyx-input-tabs" role="tablist" aria-label="Health input method">
@@ -839,12 +35,12 @@
 
     <section class="nyx-card" id="nyx-manual-panel" role="tabpanel"
              aria-labelledby="nyx-manual-tab" tabindex="0">
-
+    <section class="nyx-card">
         <h2>Analyze Health Data Manually</h2>
 
-        <form id="predictionForm"
-              onsubmit="return false;">
+        <h2>Analyze Your Health Data</h2>
 
+        <p class="nyx-muted">
             <div class="nyx-section-title">
                 Prediction Date
             </div>
@@ -858,6 +54,22 @@
                            required />
                 </div>
             </div>
+
+    <section class="nyx-card">
+
+        <h2>Analyze Your Health Data</h2>
+
+        <p class="nyx-muted">
+
+            <!-- HEART / WELLNESS -->
+
+
+
+        <form id="predictionForm"
+              onsubmit="return false;">
+
+
+            <!-- HEART / WELLNESS -->
 
             <div class="nyx-section-title">
                 Heart Rate & Wellness
@@ -907,22 +119,6 @@
                     <label for="exertion_points_percentage">
                         Exertion Percentage
                     </label>
-
-                    <input id="exertion_points_percentage"
-                           name="exertion_points_percentage"
-                           type="number"
-                           min="0"
-                           max="1"
-                           step="any"
-                           placeholder="0.75"
-                           required />
-
-                    <small>Decimal from 0 to 1</small>
-
-                </div>
-
-            </div>
-
             <div class="nyx-section-title">
                 Sleep Measurements
             </div>
@@ -939,6 +135,22 @@
                            placeholder="93" />
                 </div>
             </div>
+
+                           type="number"
+                           min="0"
+                           max="1"
+                           step="any"
+                           placeholder="0.75"
+
+            <!-- ACTIVITY -->
+
+
+                </div>
+
+            </div>
+
+
+            <!-- ACTIVITY -->
 
             <div class="nyx-section-title">
                 Daily Activity
@@ -1081,13 +293,21 @@
                     </label>
 
                     <input name="minutes_in_default_zone_3"
-                           type="number"
-                           min="0"
-                           step="any"
-                           placeholder="0"
-                           required />
+
+            <div class="nyx-warning">
+
+                <strong>Experimental model:</strong>
+                These values are model-generated estimates and should
+                not be treated as medical measurements or medical advice.
 
                 </div>
+
+
+            <div class="nyx-warning">
+
+                <strong>Experimental model:</strong>
+                These values are model-generated estimates and should
+                not be treated as medical measurements or medical advice.
 
             </div>
 
@@ -1115,175 +335,18 @@
                  class="nyx-error">
             </div>
 
-            <div id="saveMessage"
-                 class="nyx-success">
-            </div>
+    <!-- =========================================================
+         CURRENT PREDICTION
+         ========================================================= -->
 
         </form>
 
     </section>
 
-    <section class="nyx-card nyx-google-panel" id="nyx-google-panel" role="tabpanel"
-             aria-labelledby="nyx-google-tab" tabindex="0" hidden>
-        <h2>Google Health</h2>
 
-        <div id="googleHealthStatus"
-             class="nyx-google-status"
-             role="status"
-             aria-live="polite">
-            Check your connection by opening this tab.
-        </div>
-
-        <div id="googleHealthConnectActions" class="nyx-actions nyx-google-actions" hidden>
-            <a id="googleHealthConnectLink"
-               class="nyx-button nyx-google-connect"
-               href="/googlehealth/connect"
-               aria-label="Connect Google Health with your Google account">
-                <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"
-                     aria-hidden="true" focusable="false">
-                    <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
-                    <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.27 5.48-4.77 7.18l7.73 6C44.37 38.06 46.98 31.91 46.98 24.55z" />
-                    <path fill="#FBBC05" d="M10.53 28.59c-.48-1.46-.76-3.01-.76-4.59s.27-3.13.76-4.59l-7.98-6.2A23.94 23.94 0 0 0 0 24c0 3.87.93 7.54 2.56 10.78l7.97-6.19z" />
-                    <path fill="#34A853" d="M24 48c6.48 0 11.92-2.13 15.9-5.8l-7.73-6c-2.15 1.45-4.92 2.3-8.17 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
-                </svg>
-                <span>Connect with Google</span>
-            </a>
-        </div>
-
-        <div id="googleHealthSyncPanel" class="nyx-sync-card" hidden>
-            <div class="nyx-sync-heading">
-                <span class="nyx-sync-symbol" aria-hidden="true">
-                    <svg width="23" height="23" viewBox="0 0 24 24" fill="none"
-                         stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-                         stroke-linejoin="round">
-                        <path d="M20 16.5v2.2A2.3 2.3 0 0 1 17.7 21H6.3A2.3 2.3 0 0 1 4 18.7v-2.2"/>
-                        <path d="M12 3v13m0 0-4.5-4.5M12 16l4.5-4.5"/>
-                    </svg>
-                </span>
-                <h3>Sync Google Health data</h3>
-            </div>
-
-            @Html.AntiForgeryToken()
-
-            <div class="nyx-sync-controls">
-                <div class="nyx-sync-date">
-                    <label for="googleSyncEndDate">History ending on</label>
-                    <input id="googleSyncEndDate" type="date" />
-                </div>
-                <button id="googleSyncButton" type="button" class="nyx-sync-button">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                         aria-hidden="true">
-                        <path d="M20 11a8 8 0 0 0-14-5L4 8"/>
-                        <path d="M4 4v4h4"/>
-                        <path d="M4 13a8 8 0 0 0 14 5l2-2"/>
-                        <path d="M20 20v-4h-4"/>
-                    </svg>
-                    <span id="googleSyncButtonLabel">Sync Health Data</span>
-                </button>
-            </div>
-
-            <div id="googleSyncFeedback" class="nyx-sync-feedback" role="status"
-                 aria-live="polite" hidden></div>
-
-            <div id="googleSyncResults" class="nyx-sync-results" hidden></div>
-        </div>
-
-        <div id="googlePredictionPanel" class="nyx-sync-card" hidden>
-
-            <div class="nyx-sync-heading">
-                <span class="nyx-sync-symbol" aria-hidden="true">
-                    <svg width="23" height="23" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="1.8"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 3v18" />
-                        <path d="M3 12h18" />
-                        <circle cx="12" cy="12" r="9" />
-                    </svg>
-                </span>
-
-                <h3>Generate Health Prediction</h3>
-            </div>
-
-            <div class="nyx-sync-controls">
-
-                <div class="nyx-sync-date">
-                    <label for="googlePredictionDate">
-                        Prediction date
-                    </label>
-
-                    <input id="googlePredictionDate"
-                        type="date" />
-                </div>
-
-                <div class="nyx-sync-date">
-                    <label for="surveyStressScore">
-                        Survey stress score
-                    </label>
-
-                    <input id="surveyStressScore"
-                        type="number"
-                        min="1"
-                        max="5"
-                        step="0.1"
-                        placeholder="5"
-                        required />
-                </div>
-
-                <button id="googlePredictButton"
-                        type="button"
-                        class="nyx-sync-button">
-
-                    <span id="googlePredictButtonLabel">
-                        Generate Prediction
-                    </span>
-
-                </button>
-
-            </div>
-
-            <div id="googlePredictionFeedback"
-                class="nyx-sync-feedback"
-                role="status"
-                aria-live="polite"
-                hidden>
-            </div>
-
-            <div id="googlePredictionResults"
-                class="nyx-score-grid"
-                hidden
-                style="margin-top: 20px;">
-
-                <div class="nyx-score">
-                    <div class="nyx-score-label">
-                        Estimated Stress Score
-                    </div>
-
-                    <div id="googleStressScore"
-                        class="nyx-score-value">
-                        --
-                    </div>
-                </div>
-
-                <div class="nyx-score">
-                    <div class="nyx-score-label">
-                        Next-Night Sleep Efficiency
-                    </div>
-
-                    <div id="googleSleepScore"
-                        class="nyx-score-value">
-                        --
-                    </div>
-                </div>
-
-                 <div id="googleExplanation"
-                    class="nyx-explanation"
-                    style="grid-column: 1 / -1; margin-top: 20px;">
-                </div>
-
-            </div>
-
-        </div>
+    <!-- =========================================================
+         CURRENT PREDICTION
+         ========================================================= -->
 
     </section>
 
@@ -1355,21 +418,19 @@
 
             <p class="nyx-muted">
                 Evaluation metrics for the current prediction models.
-            </p>
 
-            <div id="performanceMetrics">
-            </div>
+    <!-- =========================================================
+         TREND DASHBOARD
+         ========================================================= -->
 
         </div>
 
     </section>
 
-    <section id="nyxAnomalySection" class="nyx-card" hidden
-             aria-labelledby="nyxAnomalyHeading">
-        <h2 id="nyxAnomalyHeading">Health Anomaly Detection</h2>
-        <p class="nyx-muted" id="nyxAnomalyMeta" aria-live="polite"></p>
-        <div id="nyxAnomalyContent"></div>
-    </section>
+
+    <!-- =========================================================
+         TREND DASHBOARD
+         ========================================================= -->
 
     <section id="trendsSection"
              class="nyx-card"
@@ -1449,33 +510,33 @@
 
         </div>
 
-       <div id="latestAiCard"
-     class="nyx-chart-card"
-     style="margin-bottom: 24px;">
+        <div id="latestAiCard"
+             class="nyx-chart-card"
+             style="margin-bottom: 24px;">
 
-    <div class="nyx-chart-header">
+            <div class="nyx-chart-header">
 
-        <div>
-            <h3 class="nyx-chart-title">
-                Latest AI Health Analysis
-            </h3>
+                <div>
+                    <h3 class="nyx-chart-title">
+                        Latest AI Health Analysis
+                    </h3>
+
+                </div>
+
+                <span class="nyx-chart-badge">
+                    AI Explanation
+                </span>
+
+            </div>
+
+            <div id="latestAiExplanation"
+                 class="nyx-explanation">
+
+                No AI explanation is available yet.
+
+            </div>
 
         </div>
-
-        <span class="nyx-chart-badge">
-            AI Explanation
-        </span>
-
-    </div>
-
-    <div id="latestAiExplanation"
-         class="nyx-explanation">
-
-        No AI explanation is available yet.
-
-    </div>
-
-</div>
 
         <div class="nyx-chart-grid">
 
@@ -1738,43 +799,24 @@
 
     async function syncGoogleSteps() {
         await window.NyxWearable.sync();
-    }
-
-    if (googlePredictButton) {
+<!-- ============================================================
+     CHART.JS
+     ============================================================ -->
         googlePredictButton.addEventListener(
             "click",
             generateGooglePrediction
         );
-    }
 
-    async function generateGooglePrediction() {
-        if (!googlePredictButton ||
-            !googlePredictionDate ||
-            !surveyStressScore ||
-            !googlePredictionFeedback) {
-            return;
-        }
+<script>
+<!-- ============================================================
+     CHART.JS
+     ============================================================ -->
 
         const date = googlePredictionDate.value;
         const stressScore = Number(surveyStressScore.value);
 
-        if (!date || date > currentLocalDate()) {
-            googlePredictionFeedback.hidden = false;
-            googlePredictionFeedback.classList.add("is-error");
-            googlePredictionFeedback.textContent =
-                "Select a valid prediction date that is not in the future.";
-            return;
-        }
 
-        if (!surveyStressScore.value.trim() || !Number.isFinite(stressScore)||
-            stressScore < 1 ||
-            stressScore > 5) {
-            googlePredictionFeedback.hidden = false;
-            googlePredictionFeedback.classList.add("is-error");
-            googlePredictionFeedback.textContent =
-                "Enter a stress score between 0 and 5.";
-            return;
-        }
+<script>
 
         googlePredictButton.disabled = true;
         googlePredictButton.classList.add("is-loading");
@@ -1975,14 +1017,19 @@
     //
     // Stored so old Chart.js instances can be destroyed before
     // rebuilding after another prediction.
-    let stressChart =
-        null;
 
-    let sleepChart =
-        null;
+    // ============================================================
+    // PREVENT NORMAL HTML FORM SUBMISSION
+    // ============================================================
+
 
     let activityChart =
         null;
+
+
+    // ============================================================
+    // PREVENT NORMAL HTML FORM SUBMISSION
+    // ============================================================
 
     predictionForm.addEventListener(
         "submit",
@@ -2017,39 +1064,69 @@
 
         analyzeButton.disabled =
             true;
+            // ----------------------------------------------------
+            // Convert form inputs into JSON numeric features.
+            // ----------------------------------------------------
 
-        analyzeButton.textContent =
-            "Analyzing...";
-
-        loadingMessage.hidden =
-            false;
-
+            const formData =
+                new FormData(
+                    predictionForm);
         try
-        {
-            // Keep dates as strings and omit unavailable optional measurements.
-            const formData = new FormData(predictionForm);
-            const features = {
-                time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone
-            };
 
-            for (const [name, value] of formData.entries()) {
-                if (name === "date") {
-                    features[name] = String(value);
-                    continue;
-                }
+            const features =
+                {};
 
-                if (String(value).trim() === "") {
-                    continue;
-                }
 
-                const numericValue = Number(value);
-                if (!Number.isFinite(numericValue)) {
-                    throw new Error(`Invalid value entered for ${name}.`);
-                }
-                features[name] = numericValue;
+            for (const [name, value]
+                of formData.entries())
+            {
+                const numericValue =
+                    Number(value);
+
+
+                if (!Number.isFinite(
+                        numericValue))
+                {
+                    throw new Error(
+                        `Invalid value entered for ${name}.`);
+            for (const [name, value]
+                of formData.entries())
+
+                features[name] =
+                    numericValue;
             }
 
-            // ASP.NET converts these fields into the typed V16 request.
+
+            console.log(
+                "Prediction request:",
+                features);
+
+
+            // ----------------------------------------------------
+            // ASP.NET endpoint:
+            //
+            // Azure ML
+            // → Foundry
+            // → PostgreSQL
+            // ----------------------------------------------------
+
+                    numericValue;
+            }
+
+
+            console.log(
+                "Prediction request:",
+                features);
+
+
+            // ----------------------------------------------------
+            // ASP.NET endpoint:
+            //
+            // Azure ML
+            // → Foundry
+            // → PostgreSQL
+            // ----------------------------------------------------
+
             const response =
                 await fetch(
                     "/api/predictions/predict-and-explain",
@@ -2058,10 +1135,12 @@
                             "POST",
 
                         headers:
-                        {
-                            "Content-Type":
-                                "application/json"
-                        },
+
+            console.log(
+                "Prediction response:",
+                responseText);
+
+
 
                         body:
                             JSON.stringify(
@@ -2074,6 +1153,12 @@
             console.log(
                 "Prediction status:",
                 response.status);
+
+
+            console.log(
+                "Prediction response:",
+                responseText);
+
 
             let data;
 
@@ -2142,7 +1227,6 @@
                 data.explanation ??
                 "No explanation was returned.";
 
-            renderAnomalyDetection(predictionResult, { source: "Manual Entry", date: features.date });
 
             displayPerformance(
                 predictionResult
@@ -2177,150 +1261,452 @@
                 error);
 
             errorMessage.textContent =
-                error.message ??
-                "Something went wrong.";
 
-            errorMessage.style.display =
-                "block";
-        }
-        finally
+    // ============================================================
+    // LOAD SAVED HISTORY
+    // ============================================================
+
+    async function loadHistory()
+    {
+        const historyStatus =
+            document.getElementById(
+                "historyStatus");
+
+
+        const historyTableWrap =
+            document.getElementById(
+                "historyTableWrap");
+
+
+        const historyBody =
+            document.getElementById(
+                "historyBody");
+
+
+        historyStatus.textContent =
+            "Loading prediction history...";
+
+
+        try
         {
-            analyzeButton.disabled =
+            const response =
+                await fetch(
+                    "/api/predictions/history",
+                    {
+                        method:
+                            "GET",
+
+                        headers:
+                        {
+                            "Accept":
+                                "application/json"
+                        }
+                    });
+
+
+            const responseText =
+                await response.text();
+
+
+            console.log(
+                "History HTTP status:",
+                response.status);
+
+
+            console.log(
+                "History response:",
+                responseText);
+
+
+            if (!response.ok)
+            {
+                throw new Error(
+                    `History request failed: HTTP ${response.status}`);
+            }
+
+
+            const history =
+                JSON.parse(
+                    responseText);
+
+
+            historyBody.replaceChildren();
+
+
+            // ----------------------------------------------------
+            // NO HISTORY
+            // ----------------------------------------------------
+
+            if (!history ||
+                history.length === 0)
+            {
+                historyStatus.textContent =
+                    "No saved predictions yet.";
+
+
+                historyTableWrap.hidden =
+                    true;
+
+
+                trendsSection.style.display =
+                    "none";
+
+
+
+
+
+                "History response:",
+                responseText);
+
+
+            // ----------------------------------------------------
+            // HISTORY EXISTS
+            // ----------------------------------------------------
+
+            historyStatus.textContent =
+                `${history.length} saved prediction(s)`;
+
+
+            historyTableWrap.hidden =
                 false;
 
-            analyzeButton.textContent =
-                "Analyze My Health Data";
 
-            loadingMessage.hidden =
+            // History endpoint currently returns newest first.
+
+            for (const item of history)
+            {
+                const row =
+                    document.createElement(
+                        "tr");
+
+
+                appendCell(
+                    row,
+                    formatTableDate(
+                        item.createdAt));
+
+
+                appendCell(
+                    row,
+                    formatWholeNumber(
+                        item.bpm));
+
+
+                appendCell(
+                    row,
+                    formatWholeNumber(
+                        item.steps));
+
+
+                appendCell(
+                    row,
+                    formatWholeNumber(
+                        item.calories));
+
+
+                appendCell(
+                    row,
+                    Number(
+                        item.stressScore
+                    ).toFixed(2));
+
+
+                appendCell(
+                    row,
+                    Number(
+                        item.sleepEfficiencyNextNight
+                    ).toFixed(2) + "%");
+
+
+                historyBody.appendChild(
+                    row);
+            }
+
+
+            // ----------------------------------------------------
+            // BUILD ANALYTICS DASHBOARD
+            // ----------------------------------------------------
+
+            renderTrendCharts(
+                history);
+        }
+        catch (error)
+        {
+            console.error(
+                "History error:",
+                error);
+
+
+            historyStatus.textContent =
+                "Could not load prediction history.";
+
+
+            historyTableWrap.hidden =
                 true;
-        }
-    }
 
-    // Phase 6: missing measurements remain null; never coerce null into zero.
-    const nyxNumber = value => typeof value === "number" && Number.isFinite(value) ? value : null;
-    const nyxFormat = (value, decimals = 0, suffix = "") =>
-        nyxNumber(value) === null ? "N/A" : value.toLocaleString(undefined, {
-            minimumFractionDigits: decimals, maximumFractionDigits: decimals
-        }) + suffix;
-    const nyxVerified = row => typeof row?.measurementDate === "string" &&
-        /^\d{4}-\d{2}-\d{2}$/.test(row.measurementDate) &&
-        typeof row.modelVersion === "string" && !!row.modelVersion &&
-        nyxNumber(row.stressScore) !== null && row.stressScore >= 1 && row.stressScore <= 5 &&
-        nyxNumber(row.sleepEfficiencyNextNight) !== null && row.sleepEfficiencyNextNight >= 0 && row.sleepEfficiencyNextNight <= 100;
-    function nyxRestoreAnomaly(row) {
-        const section = document.getElementById("nyxAnomalySection");
-        if (section) section.hidden = true;
-        if (!nyxVerified(row) || !row.anomalyDetectionJson ||
-            typeof window.renderAnomalyDetection !== "function") return;
-        try {
-            window.renderAnomalyDetection({
-                model_version: row.modelVersion,
-                predictions: {stress_score: row.stressScore, sleep_efficiency_next_night: row.sleepEfficiencyNextNight},
-                anomaly_detection: JSON.parse(row.anomalyDetectionJson),
-                input_summary: row.inputSummaryJson ? JSON.parse(row.inputSummaryJson) : null,
-                selected_inputs: row.selectedInputsJson ? JSON.parse(row.selectedInputsJson) : null
-            }, {source: row.inputSource, date: row.measurementDate});
-        } catch (_) {
-            if (section) section.hidden = true;
-        }
-    }
-    // Each chart point is the latest saved prediction for that measurement day.
-    // Keep a calendar-day axis (30 days ending at the most recent measurement date).
-    function nyxDailySeries(history) {
-        const byDate = new Map();
-        for (const row of history) {
-            if (nyxVerified(row) && !byDate.has(row.measurementDate))
-                byDate.set(row.measurementDate, row);
-        }
-        const dates = [...byDate.keys()].sort();
-        if (!dates.length) return [];
-        const end = new Date(dates.at(-1) + "T00:00:00Z");
-        const start = new Date(end);
-        start.setUTCDate(start.getUTCDate() - 29);
-        const first = new Date(dates[0] + "T00:00:00Z");
-        if (first > start) start.setTime(first.getTime());
-        const rows = [];
-        for (let day = new Date(start); day <= end; day.setUTCDate(day.getUTCDate() + 1)) {
-            const date = day.toISOString().slice(0, 10);
-            rows.push(byDate.get(date) ?? {measurementDate: date});
-        }
-        return rows;
-    }
-    let nyxHistoryRequest = 0;
-    async function loadHistory() {
-        const request = ++nyxHistoryRequest;
-        const status = document.getElementById("historyStatus");
-        const wrap = document.getElementById("historyTableWrap");
-        const body = document.getElementById("historyBody");
-        status.textContent = "Loading prediction history...";
-        try {
-            const response = await fetch("/api/predictions/history", {
-                credentials: "same-origin", cache: "no-store", headers: {Accept: "application/json"}
-            });
-            if (!response.ok || response.redirected) throw new Error("History request failed");
-            const history = await response.json();
-            if (!Array.isArray(history)) throw new Error("Unexpected history format");
-            if (request !== nyxHistoryRequest) return;
-            body.replaceChildren();
-            if (!history.length) {
-                status.textContent = "No saved predictions yet.";
-                wrap.hidden = true;
-                trendsSection.style.display = "none";
-                destroyCharts();
-                nyxRestoreAnomaly(null);
-                return;
-            }
-            status.textContent = `${history.length} saved prediction(s). Unknown records are kept but excluded from the dated V16 charts.`;
-            wrap.hidden = false;
-            for (const item of history) {
-                const row = document.createElement("tr");
-                const valid = nyxVerified(item);
-                appendCell(row, item.measurementDate ?? "N/A");
-                appendCell(row, formatTableDate(item.createdAt));
-                appendCell(row, item.inputSource ?? "Unknown");
-                appendCell(row, valid ? nyxFormat(item.bpm, 1) : "N/A");
-                appendCell(row, valid ? nyxFormat(item.steps) : "N/A");
-                appendCell(row, valid ? nyxFormat(item.calories, 1) : "N/A");
-                appendCell(row, valid ? nyxFormat(item.observedSleepEfficiency, 1, "%") : "N/A");
-                appendCell(row, valid ? nyxFormat(item.stressScore, 2) : "N/A");
-                appendCell(row, valid ? nyxFormat(item.sleepEfficiencyNextNight, 2, "%") : "N/A");
-                body.appendChild(row);
-            }
-            nyxRestoreAnomaly(history[0]);
-            renderTrendCharts(history);
-        } catch (_) {
-            if (request !== nyxHistoryRequest) return;
-            status.textContent = "Could not load prediction history. Refresh to retry.";
-            wrap.hidden = true;
-            trendsSection.style.display = "none";
-            destroyCharts();
-            // Keep any immediately rendered successful prediction visible.
-        }
-    }
 
-    function renderTrendCharts(history)
-    {
-        const latest = history[0];
-        const chronological = nyxDailySeries(history);
-        destroyCharts();
-        if (!chronological.length) {
-            trendsSection.style.display = "none";
+            trendsSection.style.display =
+                "none";
+
+
+                appendCell(
+                    row,
+                    formatWholeNumber(
+        if (!history ||
+            history.length === 0)
+        {
+            trendsSection.style.display =
+                "none";
+
             return;
         }
-        trendsSection.style.display = "block";
-        const valid = nyxVerified(latest);
-        document.getElementById("latestAiExplanation").textContent =
-            valid && latest.aiExplanation?.trim() ? latest.aiExplanation : "No verified AI explanation for the latest saved prediction.";
-        document.getElementById("latestStress").textContent = valid ? nyxFormat(latest.stressScore, 2) : "N/A";
-        document.getElementById("latestSleep").textContent = valid ? nyxFormat(latest.sleepEfficiencyNextNight, 1, "%") : "N/A";
-        document.getElementById("latestSteps").textContent = valid ? nyxFormat(latest.steps) : "N/A";
-        document.getElementById("latestBpm").textContent = valid ? nyxFormat(latest.bpm, 1) : "N/A";
-        if (typeof Chart === "undefined") return;
-        const labels = chronological.map(item => item.measurementDate);
-        const stressValues = chronological.map(item => nyxNumber(item.stressScore));
-        const sleepValues = chronological.map(item => nyxNumber(item.sleepEfficiencyNextNight));
-        const stepValues = chronological.map(item => nyxNumber(item.steps));
-        const bpmValues = chronological.map(item => nyxNumber(item.bpm));
+
+
+        if (typeof Chart === "undefined")
+        {
+            console.error(
+                "Chart.js did not load.");
+
+
+                appendCell(
+
+
+        trendsSection.style.display =
+            "block";
+
+
+        // --------------------------------------------------------
+        // Database returns newest first.
+        //
+        // Charts should visually move:
+        //
+        // OLD → NEW
+        // --------------------------------------------------------
+
+        const chronological =
+            [...history].sort(
+                (a, b) =>
+                    new Date(
+                        a.createdAt) -
+                    new Date(
+                        b.createdAt)
+            );
+
+
+        const latest =
+            chronological[
+                chronological.length - 1];
+
+        const latestAiExplanation =
+ 	    document.getElementById( "latestAiExplanation");
+
+
+	if (latest.aiExplanation && latest.aiExplanation.trim() !== ""){
+    		latestAiExplanation.textContent = latest.aiExplanation;
+	}
+	else{
+    		latestAiExplanation.textContent ="No AI explanation was saved for the latest prediction.";
+	}
+
+
+        // --------------------------------------------------------
+        // UPDATE KPI CARDS
+        // --------------------------------------------------------
+
+        document
+            .getElementById(
+                "latestStress")
+            .textContent =
+
+            Number(
+                latest.stressScore
+            ).toFixed(2);
+
+
+        document
+            .getElementById(
+                "latestSleep")
+            .textContent =
+
+            Number(
+                latest.sleepEfficiencyNextNight
+            ).toFixed(1) + "%";
+
+
+        document
+            .getElementById(
+                "latestSteps")
+            .textContent =
+
+            Number(
+                latest.steps
+            ).toLocaleString();
+
+
+        document
+            .getElementById(
+                "latestBpm")
+            .textContent =
+
+            Number(
+                latest.bpm
+            ).toFixed(0);
+
+
+        // --------------------------------------------------------
+        // CHART DATA
+        // --------------------------------------------------------
+
+        const labels =
+            chronological.map(
+                item =>
+                    formatChartDate(
+                        item.createdAt)
+            );
+
+
+        const stressValues =
+            chronological.map(
+                item =>
+                    Number(
+                        item.stressScore)
+            );
+
+
+        const sleepValues =
+            chronological.map(
+                item =>
+                    Number(
+                        item.sleepEfficiencyNextNight)
+            );
+
+
+        const stepValues =
+            chronological.map(
+                item =>
+                    Number(
+                        item.steps)
+            );
+
+
+        const bpmValues =
+            chronological.map(
+                item =>
+                    Number(
+                        item.bpm)
+            );
+
+
+        // --------------------------------------------------------
+        // REMOVE OLD CHARTS
+        // --------------------------------------------------------
+
+        destroyCharts();
+
+
+        // ========================================================
+        // STRESS CHART
+        // ========================================================
+
+        // UPDATE KPI CARDS
+        // --------------------------------------------------------
+
+        document
+            .getElementById(
+                "latestStress")
+            .textContent =
+
+            Number(
+                latest.stressScore
+            ).toFixed(2);
+
+
+        document
+            .getElementById(
+                "latestSleep")
+            .textContent =
+
+            "rgba(92, 107, 192, 0.30)");
+
+
+            ).toFixed(1) + "%";
+
+            "rgba(92, 107, 192, 0.02)");
+
+
+            .getElementById(
+                "latestSteps")
+            .textContent =
+
+            Number(
+                latest.steps
+            ).toLocaleString();
+
+
+        document
+            .getElementById(
+                "latestBpm")
+            .textContent =
+
+            Number(
+                latest.bpm
+            ).toFixed(0);
+
+
+        // --------------------------------------------------------
+        // CHART DATA
+        // --------------------------------------------------------
+
+        const labels =
+            chronological.map(
+                item =>
+                    formatChartDate(
+                        item.createdAt)
+            );
+
+
+        const stressValues =
+            chronological.map(
+                item =>
+                    Number(
+                        item.stressScore)
+            );
+
+
+        const sleepValues =
+            chronological.map(
+                item =>
+                    Number(
+                        item.sleepEfficiencyNextNight)
+            );
+
+
+        const stepValues =
+            chronological.map(
+                item =>
+                    Number(
+                        item.steps)
+            );
+
+
+        const bpmValues =
+            chronological.map(
+                item =>
+                    Number(
+                        item.bpm)
+            );
+
+
+        // --------------------------------------------------------
+        // REMOVE OLD CHARTS
+        // --------------------------------------------------------
+
+        destroyCharts();
+
+
+        // ========================================================
+        // STRESS CHART
+        // ========================================================
 
         const stressCanvas =
             document.getElementById(
@@ -2340,11 +1726,13 @@
 
         stressGradient.addColorStop(
             0,
-            "rgba(0, 0, 0, 0.30)");
+            "rgba(92, 107, 192, 0.30)");
+
 
         stressGradient.addColorStop(
             1,
-            "rgba(0, 0, 0, 0.02)");
+            "rgba(92, 107, 192, 0.02)");
+
 
         stressChart =
             new Chart(
@@ -3251,5 +2639,6 @@
     }
 
     loadHistory();
+
 
 </script>
