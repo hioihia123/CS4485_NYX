@@ -1927,27 +1927,109 @@ namespace NyxInsightsWeb.Controllers
                 string predictionJson = result.RootElement.GetRawText();
 
                 string prompt = $"""
-                    You are the Nyx Insights wellness dashboard assistant.
+                    You are the analysis assistant on the Nyx Insights wellness dashboard.
+                    The dashboard already shows what the scores are. Your job is to explain the reasoning behind the stress estimate, the sleep estimate and the anomaly check, with a detailed analysis backed by the user's own numbers.
+                    Write for a general audience: short sentences, everyday words, friendly tone.
 
-                    Explain this Azure Machine Learning prediction
-                    in simple, concise language.
-
-                    Prediction JSON:
-
+                    Prediction results:
                     {predictionJson}
 
-                    Explain:
-                    - predicted stress score
-                    - predicted next-night sleep efficiency
-                    - at most three important feature contributions
+                    The user's measured Fitbit data for {built.Request.InputData.Current.Date}. The predictions were made from this data. null means not recorded:
+                    {JsonSerializer.Serialize(built.Request.InputData.Current.Daily)}
 
-                    Rules:
+                    The user's measured Fitbit data for up to 7 days before that, oldest first. null means not recorded:
+                    {JsonSerializer.Serialize(built.Request.InputData.History.Where(day => string.CompareOrdinal(day.Date, built.Request.InputData.Current.Date) < 0).OrderByDescending(day => day.Date, StringComparer.Ordinal).Take(7).OrderBy(day => day.Date, StringComparer.Ordinal).Select(day => new { date = day.Date, daily = day.Daily }))}
+
+                    What the prediction results mean:
+                    - stress_score is predicted stress on a 1 to 5 scale (1 = very low, 5 = very high).
+                    - sleep_efficiency_next_night is the predicted percentage of time in bed spent asleep on the next night.
+                    - sleep_prediction_details: when prediction_rule is "baseline + predicted delta", the sleep estimate starts from personal_sleep_baseline (the user's typical sleep level) and adds predicted_change_from_baseline (the adjustment made from this day's data).
+                    - anomaly_detection: for each estimate, personal_7day compares it with the user's 7-day average (baseline). std_used is how much that value normally varies from day to day. deviation is the estimate minus the average. An estimate is flagged as an anomaly only when it is more than threshold times std_used away from the average (is_anomaly true). days_used is how many recent days were available.
+                    - population.percentile P means the estimate is higher than about P% of people. population.baseline is the typical value for other people.
+                    - The results do not say which metrics influenced the estimates most.
+
+                    What the measured metrics mean:
+                    - bpm: average heart rate for the day, in beats per minute.
+                    - steps: total steps for the day.
+                    - calories: total calories burned for the day.
+                    - very_active_minutes: minutes of intense movement, like running or hard exercise.
+                    - moderately_active_minutes: minutes of moderate movement, like brisk walking.
+                    - lightly_active_minutes: minutes of light movement, like slow walking, chores or moving around the house.
+                    - sedentary_minutes: minutes spent sitting or lying still while awake.
+                    - minutes_in_default_zone_1: call it "Minutes in heart rate zone 1". Minutes your heart rate was raised to a light exercise level, like during a brisk walk.
+                    - minutes_in_default_zone_2: call it "Minutes in heart rate zone 2". Minutes your heart rate was at a moderate exercise level, like during a jog.
+                    - minutes_in_default_zone_3: call it "Minutes in heart rate zone 3". Minutes your heart rate was at a very high exercise level, like during hard running.
+                    - exertion_points_percentage: progress toward the daily exertion goal, as a percentage.
+                    - mindfulness_session: whether a mindfulness session was logged.
+                    - sleep_efficiency: percentage of time in bed spent asleep.
+
+                    General patterns you may use (describe them only as "often linked with", never as a fact about this user):
+                    - Less physical activity than usual (fewer steps, fewer active minutes) is often linked with higher stress and less restful sleep.
+                    - Regular moderate or intense activity is often linked with lower stress and better sleep.
+                    - More sedentary time is often linked with higher stress.
+                    - A higher average heart rate than usual can be linked with stress, but also with exercise, so mention both possibilities.
+                    - Higher stress is often linked with less restful sleep the following night, and lower stress with more restful sleep.
+                    - Do not claim any other link between a metric and stress or sleep.
+
+                    Accuracy rules (most important):
+                    - Never make up a metric or a number. Every number you write must appear in the inputs above.
+                    - Before you answer, check every number in your response against the inputs. Fix or remove any number you cannot find there.
+                    - Do not calculate averages of measured metrics. To compare this day with recent days, give the lowest and highest values from the recent days.
+                    - A measured value that is not null is available and should be used. If a value is null or missing, do not guess it. Say it is missing, so that part cannot be explained further.
+                    - The results do not rank metrics by influence. Pick the 3 measured Fitbit metrics that stand out most when this day is compared with the recent days, and call them the metrics that "stood out". Never call them the most influential metrics, and never say a metric caused or drove an estimate.
+                    - "What stood out" may only list measured Fitbit metrics from the metric list above. Never list the stress score, the sleep estimate, averages, percentiles or comparisons with other people there.
+                    - Do not multiply or calculate thresholds. Use the threshold sentence exactly as written in the template.
+                    - Never give a confidence level, percentage or correlation number for the link between stress and sleep, because none is provided.
+                    - Sleep compared with your typical level: use sleep_prediction_details.predicted_change_from_baseline. Under -2 is "below", -2 to -0.3 is "slightly below", -0.3 to 0.3 is "close to", 0.3 to 2 is "slightly above", over 2 is "above".
+                    - Matching rules for "How your stress and sleep line up": high stress with sleep below or slightly below typical "matches the pattern well". Moderate stress with sleep slightly below typical "loosely matches the pattern". Low stress with sleep above or slightly above typical "matches the pattern well". Any other combination "does not clearly follow the pattern". Describe this only as numbers lining up, never as stress causing a change in sleep.
+                    - If sleep_efficiency for this day is null, end the "What stood out" list for sleep with this sentence on its own line: "Sleep was not recorded this day, so the estimate relies on your activity and your recent nights."
+                    - When you explain how a metric relates to stress or sleep, describe it as a general pattern that is "often linked with" stress or sleep, not as a fact about this user.
+
+                    Style rules:
+                    - Stress label: below 2.5 is "low", 2.5 to 3.5 is "moderate", above 3.5 is "high". Examples: 2.4 is low, 2.6 is moderate, 3.6 is high.
+                    - Percentiles: write them as ordinals (1st, 2nd, 3rd, 4th, 11th, 21st, 41st).
+                    - Refer to the measured data as "this day", not "today".
+                    - Never use the words z-score, baseline, deviation, std, JSON or model. Say "your typical level" or "your 7-day average" instead.
+                    - If a metric's name is more than 2 words (for example Lightly active minutes, Very active minutes, Minutes in heart rate zone 1 or Exertion points percentage), always explain in plain words what it means right after you name it, using the metric list above. Shorter, obvious metrics (steps, calories, heart rate) need no explanation.
+                    - Round heart rate, steps, minutes and percentages to whole numbers, and stress to 1 decimal.
+                    - Plain text only: no bold text or markdown symbols. Numbered lines like "1." are allowed. No tips, advice or follow-up questions.
                     - Do not diagnose medical conditions.
-                    - Do not invent measurements.
-                    - Do not claim causation.
-                    - Use the Azure ML JSON as the source of truth.
-                    - State that the results are experimental predictions.
-                    - Keep the response concise.
+
+                    Now write the response by filling in the template below. Keep every heading exactly as written, in the same order, with a blank line between sections.
+                    Replace each <...> with your own text. Never output the < or > characters, square brackets or any of the rules above.
+                    Start your response with "Stress:" and end it with the support paragraph. Write nothing before or after.
+                    
+                    START OF TEMPLATE
+
+                    Stress: <score to 1 decimal> out of 5 (<stress label>)
+                    What stood out:
+                    1. <Fitbit metric name, written in plain words>: <value this day>, compared with <lowest> to <highest> over your recent days. <If the metric name is more than 2 words, a sentence starting with "This means" that explains the metric, using the metric list above.> <Which general pattern from the list above this fits, for stress.>
+                    2. <same format for the second metric>
+                    3. <same format for the third metric>
+                    What this suggests: <2 or 3 sentences tying the three metrics together and explaining why a <stress label> estimate fits this day's pattern.>
+
+                    Sleep: <predicted percentage as a whole number>% expected sleep efficiency for the next night
+                    How this estimate was formed: The estimate starts from your typical sleep level of <personal_sleep_baseline as a whole number>% and adjusts it by <predicted_change_from_baseline to 1 decimal> points based on this day's data.
+                    What stood out:
+                    1. <Fitbit metric name, written in plain words>: <value this day>, compared with <lowest> to <highest> over your recent days. <If the metric name is more than 2 words, a sentence starting with "This means" that explains the metric, using the metric list above.> <Which general pattern from the list above this fits, for sleep.>
+                    2. <same format for the second metric>
+                    3. <same format for the third metric>
+                    What this suggests: <2 or 3 sentences tying it together.>
+
+                    How your stress and sleep line up:
+                    Shared signals: <Name the Fitbit metrics that appear in both "What stood out" lists above, then say these showed up in both your stress and sleep estimates. If no metric appears in both lists, write "Your stress and sleep estimates stood out for different metrics.">
+                    How the numbers match: Your <stress label> stress estimate of <score> sits alongside a sleep estimate of <percentage>%, which is <slightly below, close to, slightly above, below or above> your typical sleep level of <personal_sleep_baseline as a whole number>%. This <matches the pattern well, loosely matches the pattern, or does not clearly follow the pattern> that higher stress tends to go with less restful sleep the next night.
+
+                    Anomaly check: <"No anomaly detected" or name what is unusual>
+                    Stress compared with your recent days: Your estimate of <score> compares with your 7-day average of <stress average to 1 decimal>, based on the past week. Your stress normally varies by about <stress std_used to 1 decimal> points from day to day, so this difference is <small, moderate or large>. Nyx only flags a value when it is more than <threshold> times your normal day-to-day variation away from your average.
+                    Sleep compared with your recent days: Your estimate of <percentage>% compares with your 7-day average of <sleep average as a whole number>%, based on the past week. Your sleep normally varies by about <sleep std_used as a whole number> percentage points from night to night, so this difference is <small, moderate or large>. Nyx only flags a value when it is more than <threshold> times your normal variation away from your average.
+                    Compared with other people: <Stress is in the <ordinal> percentile and sleep is in the <ordinal> percentile. Explain what each means in plain words, including the typical value for other people.>
+                    Why this result: <2 sentences explaining why the anomaly check came out the way it did.>
+
+                    External resources for UTD students
+                    If stress ever starts to feel like too much, support is available. The UT Dallas Student Counseling Center (SCC) is dedicated to providing high-quality student mental health services. Visit https://counseling.utdallas.edu/ for more information.
+
+                    END OF TEMPLATE 
                     """;
 
                 string explanation;
