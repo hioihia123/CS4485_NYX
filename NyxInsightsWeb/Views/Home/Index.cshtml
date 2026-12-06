@@ -3,21 +3,319 @@
     ViewData["Title"] = "Nyx Insights Dashboard";
 }
 
-<div class="nyx-home-body">
-    <div></div>
-    
-    <div class="nyx-input-tabs" role="tablist" aria-label="Health input method">
-        <button type="button" id="nyx-google-tab" class="nyx-mode-tab"
-                role="tab" aria-selected="false" aria-controls="nyx-google-panel" tabindex="-1">
-            Google Health
-        </button>
-        <button type="button" id="nyx-manual-tab" class="nyx-mode-tab"
-                role="tab" aria-selected="true" aria-controls="nyx-manual-panel">
-            Manual Entry
-        </button>
-    </div>
+<div class="nyx-home-body" style="display: flex; flex-direction: column; gap: 80px;">
+    <section id="trendsSection"
+             style="display: none;">
 
-    <div style="display: flex; flex-direction: column; gap: 80px;">
+        <div class="hsection-title">Your Health Trends</div>
+
+        <div class="nyx-kpi-grid">
+
+            <div class="nyx-kpi">
+
+                <div class="nyx-kpi-label">
+                    Latest Stress
+                </div>
+
+                <div id="latestStress"
+                     class="nyx-kpi-value">
+
+                    --
+
+                </div>
+
+                <div class="nyx-kpi-subtitle">
+                    Model estimate
+                </div>
+
+            </div>
+
+            <div class="nyx-kpi">
+
+                <div class="nyx-kpi-label">
+                    Latest Sleep
+                </div>
+
+                <div id="latestSleep"
+                     class="nyx-kpi-value">
+
+                    --
+
+                </div>
+
+                <div class="nyx-kpi-subtitle">
+                    Next-night efficiency
+                </div>
+
+            </div>
+
+            <div class="nyx-kpi">
+
+                <div class="nyx-kpi-label">
+                    Latest Steps
+                </div>
+
+                <div id="latestSteps"
+                     class="nyx-kpi-value">
+
+                    --
+
+                </div>
+
+            </div>
+
+            <div class="nyx-kpi">
+
+                <div class="nyx-kpi-label">
+                    Latest BPM
+                </div>
+
+                <div id="latestBpm"
+                     class="nyx-kpi-value">
+
+                    --
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="nyx-chart-grid">
+
+            <div class="nyx-chart-card">
+
+                <div class="nyx-chart-header">
+
+                    <div>
+
+                        <h3 class="nyx-chart-title">
+                            Stress Trend
+                        </h3>
+
+                    </div>
+
+                    <span class="nyx-chart-badge">
+                        ML Prediction
+                    </span>
+
+                </div>
+
+                <div class="nyx-chart-container">
+
+                    <canvas id="stressTrendChart">
+                    </canvas>
+
+                </div>
+
+            </div>
+
+            <div class="nyx-chart-card">
+
+                <div class="nyx-chart-header">
+
+                    <div>
+
+                        <h3 class="nyx-chart-title">
+                            Sleep Efficiency
+                        </h3>
+
+                    </div>
+
+                    <span class="nyx-chart-badge">
+                        Percentage
+                    </span>
+
+                </div>
+
+                <div class="nyx-chart-container">
+
+                    <canvas id="sleepTrendChart">
+                    </canvas>
+
+                </div>
+
+            </div>
+
+            <div class="nyx-chart-card nyx-chart-card-wide">
+
+                <div class="nyx-chart-header">
+
+                    <div>
+
+                        <h3 class="nyx-chart-title">
+                            Activity & Heart Rate
+                        </h3>
+
+                    </div>
+
+                    <span class="nyx-chart-badge">
+                        Wearable Data
+                    </span>
+
+                </div>
+
+                <div class="nyx-chart-container">
+
+                    <canvas id="activityTrendChart">
+                    </canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div id="latestAiCard"
+             class="nyx-chart-card"
+             style="margin-top: 24px;">
+
+            <div class="nyx-chart-header">
+
+                <div>
+                    <h3 class="nyx-chart-title">
+                        Latest AI Health Analysis
+                    </h3>
+
+                </div>
+
+                <span class="nyx-chart-badge">
+                    AI Explanation
+                </span>
+
+            </div>
+
+            <div id="latestAiExplanation"
+                 class="nyx-explanation">
+
+                No AI explanation is available yet.
+
+            </div>
+
+        </div>
+
+    </section>
+    
+    <section id="resultsSection"
+             class="nyx-results">
+
+        <div class="hsection-title">Stress & Sleep Metrics</div>
+
+        <div class="nyx-score-grid" style="gap: 28px !important;">
+            <div class="nyx-card">
+
+                <div class="hsection-head">
+                    Stress Score
+                </div>
+
+                <p class="prediction-subtxt">
+                    A score that uses your physical health data to predict how much stress your body is under.
+                </p>
+
+                <hr class="nyx-line" />
+
+                <div class="stress-label" id="stressLabel">
+                    -
+                </div>
+
+                <div style="display: flex; gap: 10px; justify-content: center;">
+
+                    <div id="stressScore"
+                         class="nyx-score-value">
+
+                        --
+
+                    </div>
+                    <div class="nyx-score-value">/ 5</div>
+                </div>
+            </div>
+
+
+            <div class="nyx-card">
+
+                <div class="hsection-head">
+                    Sleep Efficiency
+                </div>
+
+                <p class="prediction-subtxt">
+                    A percentage predicting how much sleep you’ll be able to get tonight, from none to a full night’s rest.
+                </p>
+
+                <hr class="nyx-line" />
+
+                <div style="margin-top: 70px;">
+
+                    <div id="sleepScore"
+                         class="nyx-score-value">
+
+                        --
+
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+
+
+        <div class="nyx-card">
+
+            <h2>AI Health Data Analysis</h2>
+
+            <p class="nyx-muted">
+                Generated from the Azure ML result using the
+                Nyx AI explanation service.
+            </p>
+
+            <div id="explanation"
+                 class="nyx-explanation">
+            </div>
+
+        </div>
+
+        @* <div class="nyx-card">
+
+                <h2>Model Performance</h2>
+
+                <p class="nyx-muted">
+                    Evaluation metrics for the current prediction models.
+                </p>
+
+                <div id="performanceMetrics">
+                </div>
+
+            </div> *@
+
+    </section>
+
+    <section id="nyxAnomalySection" hidden
+             aria-labelledby="nyxAnomalyHeading">
+
+        <div class="hsection-title" id="nyxAnomalyHeading">Health Anomaly Detection</div>
+
+        <div class="nyx-card">
+            <p class="nyx-muted" id="nyxAnomalyMeta" aria-live="polite"></p>
+
+            <div id="nyxAnomalyContent"></div>
+        </div>
+
+    </section>
+
+    <div>
+        <div class="hsection-title">Generate a Prediction</div>
+
+        <div class="nyx-input-tabs" role="tablist" aria-label="Health input method">
+            <button type="button" id="nyx-google-tab" class="nyx-mode-tab"
+                    role="tab" aria-selected="false" aria-controls="nyx-google-panel" tabindex="-1">
+                Google Health
+            </button>
+            <button type="button" id="nyx-manual-tab" class="nyx-mode-tab"
+                    role="tab" aria-selected="true" aria-controls="nyx-manual-panel">
+                Manual Entry
+            </button>
+        </div>
+        
         <section id="nyx-manual-panel" role="tabpanel"
                  aria-labelledby="nyx-manual-tab" tabindex="0">
 
@@ -47,6 +345,10 @@
                                required />
                     </div>
                 </div>
+                @* <input id="manualPredictionDate"
+                       name="date"
+                       type="date"
+                       required hidden /> *@
 
                 <div class="nyx-section-title">
                     Heart Rate & Wellness
@@ -314,7 +616,7 @@
 
         <section class="nyx-card nyx-google-panel" id="nyx-google-panel" role="tabpanel"
                  aria-labelledby="nyx-google-tab" tabindex="0" hidden>
-            <div class="hsection-title" style="color: black !important;">Google Health</div>
+            <div class="hsection-head" style="color: black !important;">Google Health</div>
 
             <div id="googleHealthStatus"
                  class="nyx-google-status"
@@ -396,19 +698,27 @@
 
                 <div class="nyx-sync-controls">
 
-                    <div class="nyx-sync-date">
+                    @* <div class="nyx-sync-date">
                         <label for="googlePredictionDate">
                             Prediction date
                         </label>
 
                         <input id="googlePredictionDate"
                                type="date" />
-                    </div>
+                    </div> *@
+                    <input id="googlePredictionDate"
+                           type="date" hidden />
 
                     <div class="nyx-sync-date">
                         <label for="surveyStressScore">
-                            Rate how stressed you are on a scale of 1-5
+                            Rate how stressed you are mentally on a scale of 1-5
                         </label>
+                        <div>1 - Well Rested</div>
+                        <div>2 - Calm</div>
+                        <div>3 - Average</div>
+                        <div>4 - Strained</div>
+                        <div>5 - Anxious</div>
+                        <div>This helps our model be more accurate. How stressed you are mentally can affect your body's physical stress.</div>
 
                         <input id="surveyStressScore"
                                type="number"
@@ -438,387 +748,113 @@
                      hidden>
                 </div>
 
-                <div id="googlePredictionResults"
-                     class="nyx-score-grid"
-                     hidden
-                     style="margin-top: 20px;">
+            </div>
 
-                    <div class="nyx-score">
-                        <div class="nyx-score-label">
-                            Estimated Stress Score
-                        </div>
+            <div id="googlePredictionResults"
+                 class="nyx-score-grid"
+                 hidden
+                 style="margin-top: 20px;">
+
+                <div class="nyx-score">
+                    <div class="hsection-head">
+                        Stress Score
+                    </div>
+
+                    <p class="prediction-subtxt">
+                        A score that uses your physical health data to predict how much stress your body is under.
+                    </p>
+
+                    <hr class="nyx-line" />
+
+                    <div style="display: flex; gap: 10px; justify-content: center; margin-top: 54px;">
 
                         <div id="googleStressScore"
                              class="nyx-score-value">
                             --
                         </div>
+                        <div class="nyx-score-value">/ 5</div>
                     </div>
 
-                    <div class="nyx-score">
-                        <div class="nyx-score-label">
-                            Next-Night Sleep Efficiency
-                        </div>
+                </div>
+
+                <div class="nyx-score">
+                    <div class="hsection-head">
+                        Sleep Efficiency
+                    </div>
+
+                    <p class="prediction-subtxt">
+                        A percentage predicting how much sleep you’ll be able to get tonight, from none to a full night’s rest.
+                    </p>
+
+                    <hr class="nyx-line" />
+
+                    <div style="margin-top: 54px;">
 
                         <div id="googleSleepScore"
                              class="nyx-score-value">
                             --
                         </div>
+
                     </div>
 
-                    <div id="googleExplanation"
-                         class="nyx-explanation"
-                         style="grid-column: 1 / -1; margin-top: 20px;">
-                    </div>
 
+                </div>
+
+                <div id="googleExplanation"
+                     class="nyx-explanation nyx-card"
+                     style="grid-column: 1 / -1; margin-top: 20px;">
                 </div>
 
             </div>
 
         </section>
 
-        <section id="resultsSection"
-                 class="nyx-results">
-
-            <div class="hsection-title">Stress & Sleep Metrics</div>
-
-            <div class="nyx-score-grid" style="gap: 28px !important;">
-                <div class="nyx-card">
-
-                    <div class="hsection-head">
-                        Stress Score
-                    </div>
-
-                    <p class="nyx-muted">
-                        Your stress relative to the human average, based on your health data.
-                    </p>
-
-                    <div class="nyx-score">
-
-                        @* <div class="nyx-score-label">
-                        Estimated Stress Score
-                    </div> *@
-
-                        <div id="stressScore"
-                             class="nyx-score-value">
-
-                            --
-
-                        </div>
-
-                    </div>
-                </div>
-
-
-                <div class="nyx-card">
-
-                    <div class="hsection-head">
-                        Sleep Efficiency
-                    </div>
-
-                    <p class="nyx-muted">
-                        A percentage predicting how much sleep you’ll be able to get tonight, from none to a full night’s rest.
-                    </p>
-
-                    <div class="nyx-score">
-
-                        @* <div class="nyx-score-label">
-                        Next-Night Sleep Efficiency
-                    </div> *@
-
-                        <div id="sleepScore"
-                             class="nyx-score-value">
-
-                            --
-
-                        </div>
-
-                    </div>
-                </div>
-
-            </div>
-
-
-
-            <div class="nyx-card">
-
-                <h2>AI Health Data Analysis</h2>
-
-                <p class="nyx-muted">
-                    Generated from the Azure ML result using the
-                    Nyx AI explanation service.
-                </p>
-
-                <div id="explanation"
-                     class="nyx-explanation">
-                </div>
-
-            </div>
-
-            <div class="nyx-card">
-
-                <h2>Model Performance</h2>
-
-                <p class="nyx-muted">
-                    Evaluation metrics for the current prediction models.
-                </p>
-
-                <div id="performanceMetrics">
-                </div>
-
-            </div>
-
-        </section>
-
-        <section id="nyxAnomalySection" hidden
-                 aria-labelledby="nyxAnomalyHeading">
-            
-            <div class="hsection-title" id="nyxAnomalyHeading">Health Anomaly Detection</div>
-            
-            <div class="nyx-card">
-                <p class="nyx-muted" id="nyxAnomalyMeta" aria-live="polite"></p>
-
-                <div id="nyxAnomalyContent"></div>
-            </div>
-            
-        </section>
-
-        <section id="trendsSection"
-                 style="display: none;">
-
-            <div class="hsection-title">Health Trends</div>
-
-            <div class="nyx-kpi-grid">
-
-                <div class="nyx-kpi">
-
-                    <div class="nyx-kpi-label">
-                        Latest Stress
-                    </div>
-
-                    <div id="latestStress"
-                         class="nyx-kpi-value">
-
-                        --
-
-                    </div>
-
-                    <div class="nyx-kpi-subtitle">
-                        Model estimate
-                    </div>
-
-                </div>
-
-                <div class="nyx-kpi">
-
-                    <div class="nyx-kpi-label">
-                        Latest Sleep
-                    </div>
-
-                    <div id="latestSleep"
-                         class="nyx-kpi-value">
-
-                        --
-
-                    </div>
-
-                    <div class="nyx-kpi-subtitle">
-                        Next-night efficiency
-                    </div>
-
-                </div>
-
-                <div class="nyx-kpi">
-
-                    <div class="nyx-kpi-label">
-                        Latest Steps
-                    </div>
-
-                    <div id="latestSteps"
-                         class="nyx-kpi-value">
-
-                        --
-
-                    </div>
-
-                </div>
-
-                <div class="nyx-kpi">
-
-                    <div class="nyx-kpi-label">
-                        Latest BPM
-                    </div>
-
-                    <div id="latestBpm"
-                         class="nyx-kpi-value">
-
-                        --
-
-                    </div>
-
-                </div>
-
-            </div>
-
-            <div id="latestAiCard"
-                 class="nyx-chart-card"
-                 style="margin-bottom: 24px;">
-
-                <div class="nyx-chart-header">
-
-                    <div>
-                        <h3 class="nyx-chart-title">
-                            Latest AI Health Analysis
-                        </h3>
-
-                    </div>
-
-                    <span class="nyx-chart-badge">
-                        AI Explanation
-                    </span>
-
-                </div>
-
-                <div id="latestAiExplanation"
-                     class="nyx-explanation">
-
-                    No AI explanation is available yet.
-
-                </div>
-
-            </div>
-
-            <div class="nyx-chart-grid">
-
-                <div class="nyx-chart-card">
-
-                    <div class="nyx-chart-header">
-
-                        <div>
-
-                            <h3 class="nyx-chart-title">
-                                Stress Trend
-                            </h3>
-
-                        </div>
-
-                        <span class="nyx-chart-badge">
-                            ML Prediction
-                        </span>
-
-                    </div>
-
-                    <div class="nyx-chart-container">
-
-                        <canvas id="stressTrendChart">
-                        </canvas>
-
-                    </div>
-
-                </div>
-
-                <div class="nyx-chart-card">
-
-                    <div class="nyx-chart-header">
-
-                        <div>
-
-                            <h3 class="nyx-chart-title">
-                                Sleep Efficiency
-                            </h3>
-
-                        </div>
-
-                        <span class="nyx-chart-badge">
-                            Percentage
-                        </span>
-
-                    </div>
-
-                    <div class="nyx-chart-container">
-
-                        <canvas id="sleepTrendChart">
-                        </canvas>
-
-                    </div>
-
-                </div>
-
-                <div class="nyx-chart-card nyx-chart-card-wide">
-
-                    <div class="nyx-chart-header">
-
-                        <div>
-
-                            <h3 class="nyx-chart-title">
-                                Activity & Heart Rate
-                            </h3>
-
-                        </div>
-
-                        <span class="nyx-chart-badge">
-                            Wearable Data
-                        </span>
-
-                    </div>
-
-                    <div class="nyx-chart-container">
-
-                        <canvas id="activityTrendChart">
-                        </canvas>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </section>
-
-        <section>
-
-            <div class="hsection-title">Prediction History</div>
-
-            <div class="nyx-card">
-                <div id="historyStatus"
-                     class="nyx-muted"
-                     style="margin-top: 14px;">
-
-                    Loading prediction history...
-
-                </div>
-
-                <div id="historyTableWrap"
-                     class="nyx-table-wrap"
-                     hidden>
-
-                    <table id="historyTable"
-                           class="history-table">
-
-                        <thead>
-
-                            <tr>
-                                <th>Measurement date</th>
-                                <th>Saved at</th>
-                                <th>Source</th>
-                                <th>BPM</th>
-                                <th>Steps</th>
-                                <th>Calories</th>
-                                <th>Observed sleep</th>
-                                <th>Predicted stress</th>
-                                <th>Predicted sleep</th>
-                            </tr>
-
-                        </thead>
-
-                        <tbody id="historyBody">
-                        </tbody>
-
-                    </table>
-
-                </div>
-            </div>
-        </section>
     </div>
+
+    <section>
+
+        <div class="hsection-title">Prediction History</div>
+
+        <div class="nyx-card">
+            <div id="historyStatus"
+                 class="nyx-muted"
+                 style="margin-top: 14px;">
+
+                Loading prediction history...
+
+            </div>
+
+            <div id="historyTableWrap"
+                 class="nyx-table-wrap"
+                 hidden>
+
+                <table id="historyTable"
+                       class="history-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>Measurement date</th>
+                            <th>Saved at</th>
+                            <th>Source</th>
+                            <th>BPM</th>
+                            <th>Steps</th>
+                            <th>Calories</th>
+                            <th>Observed sleep</th>
+                            <th>Predicted stress</th>
+                            <th>Predicted sleep</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="historyBody">
+                    </tbody>
+
+                </table>
+
+            </div>
+        </div>
+    </section>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -834,6 +870,15 @@
     $(document).ready(function(){
         selectHealthInput("google");
     });
+
+    // $('test-collapse').on('click', function (){
+    //     const section = document.getElementById("nyxAnomalySection");
+    //     if (true) {
+    //         section.hidden = true;
+    //         section.setAttribute("aria-selected", "false");
+    //     }
+        
+    // });
 
     function selectHealthInput(mode) {
         const googleSelected = mode === "google";
@@ -1083,6 +1128,7 @@
             const stressScoreElement = document.getElementById("stressScore");
             const sleepScoreElement = document.getElementById("sleepScore");
             const resultsSection = document.getElementById("resultsSection");
+            const stressLabeling = document.getElementById("stressLabel");
 
             console.log("Stress element found:", !!stressScoreElement);
             console.log("Sleep element found:", !!sleepScoreElement);
@@ -1092,11 +1138,14 @@
             if (stressScoreElement && predictedStress != null) {
                 stressScoreElement.textContent =
                     Number(predictedStress).toFixed(2);
+                console.log("First: " + stressScoreElement.textContent);
+                
             }
 
             if (sleepScoreElement && predictedSleep != null) {
                 sleepScoreElement.textContent =
                     `${Number(predictedSleep).toFixed(2)}%`;
+                console.log("Second: " + stressScoreElement.textContent);
             }
 
             if (resultsSection) {
@@ -1339,6 +1388,25 @@
                     predictions.stress_score
                 ).toFixed(2);
 
+            const label = document.getElementById("stressLabel");
+            switch (Math.round(predictions.stress_score)) {
+                case 0:
+                case 1:
+                    label.textContent = "Rested";
+                    break;
+                case 2:
+                    label.textContent = "Calm";
+                    break;
+                case 3:
+                    label.textContent = "Average";
+                    break;
+                case 4:
+                    label.textContent = "Strained";
+                    break;
+                case 5:
+                    label.textContent = "Anxious";
+            }
+
             document
                 .getElementById(
                     "sleepScore")
@@ -1359,9 +1427,9 @@
 
             renderAnomalyDetection(predictionResult, { source: "Manual Entry", date: features.date });
 
-            displayPerformance(
-                predictionResult
-                    .model_performance);
+            // displayPerformance(
+            //     predictionResult
+            //         .model_performance);
 
             resultsSection.style.display =
                 "block";
@@ -2263,109 +2331,109 @@
         }
     }
 
-    function displayPerformance(
-        performance)
-    {
-        const container =
-            document.getElementById(
-                "performanceMetrics");
+    // function displayPerformance(
+    //     performance)
+    // {
+    //     const container =
+    //         document.getElementById(
+    //             "performanceMetrics");
 
-        container.replaceChildren();
+    //     container.replaceChildren();
 
-        if (!performance)
-        {
-            container.textContent =
-                "Model performance information is unavailable.";
+    //     if (!performance)
+    //     {
+    //         container.textContent =
+    //             "Model performance information is unavailable.";
 
-            return;
-        }
+    //         return;
+    //     }
 
-        const table =
-            document.createElement(
-                "table");
+    //     const table =
+    //         document.createElement(
+    //             "table");
 
-        table.className =
-            "performance-table";
+    //     table.className =
+    //         "performance-table";
 
-        const header =
-            document.createElement(
-                "tr");
+    //     const header =
+    //         document.createElement(
+    //             "tr");
 
-        [
-            "Metric",
-            "Stress Model",
-            "Sleep Model"
+    //     [
+    //         "Metric",
+    //         "Stress Model",
+    //         "Sleep Model"
 
-        ].forEach(
-            label =>
-            {
-                const th =
-                    document.createElement(
-                        "th");
+    //     ].forEach(
+    //         label =>
+    //         {
+    //             const th =
+    //                 document.createElement(
+    //                     "th");
 
-                th.textContent =
-                    label;
+    //             th.textContent =
+    //                 label;
 
-                header.appendChild(
-                    th);
-            });
+    //             header.appendChild(
+    //                 th);
+    //         });
 
-        table.appendChild(
-            header);
+    //     table.appendChild(
+    //         header);
 
-        const rows =
-        [
-            [
-                "Evaluation Samples",
-                "n"
-            ],
+    //     const rows =
+    //     [
+    //         [
+    //             "Evaluation Samples",
+    //             "n"
+    //         ],
 
-            [
-                "Mean Absolute Error",
-                "mae"
-            ],
+    //         [
+    //             "Mean Absolute Error",
+    //             "mae"
+    //         ],
 
-            [
-                "Baseline MAE",
-                "baseline_mae"
-            ],
+    //         [
+    //             "Baseline MAE",
+    //             "baseline_mae"
+    //         ],
 
-            [
-                "R² Score",
-                "r2"
-            ]
-        ];
+    //         [
+    //             "R² Score",
+    //             "r2"
+    //         ]
+    //     ];
 
-        for (const [label, key]
-            of rows)
-        {
-            const row =
-                document.createElement(
-                    "tr");
+    //     for (const [label, key]
+    //         of rows)
+    //     {
+    //         const row =
+    //             document.createElement(
+    //                 "tr");
 
-            appendCell(
-                row,
-                label);
+    //         appendCell(
+    //             row,
+    //             label);
 
-            appendCell(
-                row,
-                formatMetric(
-                    performance
-                        .stress?.[key]));
+    //         appendCell(
+    //             row,
+    //             formatMetric(
+    //                 performance
+    //                     .stress?.[key]));
 
-            appendCell(
-                row,
-                formatMetric(
-                    performance
-                        .sleep?.[key]));
+    //         appendCell(
+    //             row,
+    //             formatMetric(
+    //                 performance
+    //                     .sleep?.[key]));
 
-            table.appendChild(
-                row);
-        }
+    //         table.appendChild(
+    //             row);
+    //     }
 
-        container.appendChild(
-            table);
-    }
+    //     container.appendChild(
+    //         table);
+    // }
 
     function appendCell(
         row,

@@ -1,31 +1,60 @@
 /* Scoped to the NYX anomaly dashboard. */
 #nyxAnomalySection[hidden] { display: none !important; }
+
 #nyxAnomalySection { scroll-margin-top: 24px; }
+
 #nyxAnomalySection .nyx-ad-metric-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; margin-top:20px; }
-#nyxAnomalySection .nyx-ad-metric { border:1px solid var(--nyx-border,#e5e5e5); border-radius:15px; padding:20px; min-width:0; background:#fafafa; }
+
+#nyxAnomalySection .nyx-ad-metric { border:1px solid var(--nyx-border,#e5e5e5); border-radius:7px; padding:20px; min-width:0; background:#fafafa; }
+
 #nyxAnomalySection h3 { font-size:16px; font-weight:750; margin:0 0 8px; }
+
 #nyxAnomalySection h4 { font-size:14px; font-weight:700; margin:0 0 8px; }
+
 #nyxAnomalySection .nyx-ad-value { color:#000000; font-size:36px; font-weight:760; margin:0 0 10px; line-height:1.2; }
+
 #nyxAnomalySection .nyx-ad-status { font-size:13px; font-weight:650; margin:8px 0 12px; padding:8px 10px; border-radius:8px; line-height:1.5; }
+
 #nyxAnomalySection .nyx-ad-normal { background:#eaf7ef; color:#166444; }
+
 #nyxAnomalySection .nyx-ad-alert { background:#fff0ee; color:#a52c22; }
+
 #nyxAnomalySection .nyx-ad-unknown { background:#fff5dc; color:#805500; }
+
 #nyxAnomalySection .nyx-ad-comparison { border-top:1px solid #e5e5e5; padding-top:16px; margin-top:16px; }
+
 #nyxAnomalySection .nyx-ad-field { display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:7px 0; font-size:13px; }
+
 #nyxAnomalySection .nyx-ad-field strong { text-align:right; overflow-wrap:anywhere; }
+
 #nyxAnomalySection .nyx-ad-label { color:var(--nyx-muted,#595959); }
+
 #nyxAnomalySection .nyx-ad-note { font-size:12px; color:var(--nyx-muted,#595959); margin:7px 0 0; line-height:1.5; }
+
 #nyxAnomalySection .nyx-ad-gauge { margin:18px 9px 8px; }
+
 #nyxAnomalySection .nyx-ad-gauge-title { font-size:13px; font-weight:650; margin:0 0 8px; }
+
 #nyxAnomalySection .nyx-ad-track { position:relative; height:16px; border-radius:8px; background:#f3c5c1; }
+
 #nyxAnomalySection .nyx-ad-center { position:absolute; height:100%; background:#b8dfc7; }
+
 #nyxAnomalySection .nyx-ad-dot { position:absolute; top:50%; transform:translate(-50%,-50%); width:15px; height:15px; border:2px solid white; border-radius:50%; background:#666666; box-shadow:0 0 0 1px #666666; }
+
 #nyxAnomalySection .nyx-ad-dot-normal { background:#14855f; box-shadow:0 0 0 1px #14855f; }
+
 #nyxAnomalySection .nyx-ad-dot-alert { background:#b42318; box-shadow:0 0 0 1px #b42318; }
+
 #nyxAnomalySection .nyx-ad-ticks { position:relative; height:23px; margin-top:5px; }
+
 #nyxAnomalySection .nyx-ad-ticks span { position:absolute; transform:translateX(-50%); font-size:11px; color:#000000; }
+
 #nyxAnomalySection .nyx-ad-coverage { margin-top:20px; border-top:1px solid #e5e5e5; padding-top:20px; }
+
 #nyxAnomalySection .nyx-ad-coverage-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 18px; }
+
 #nyxAnomalySection .nyx-ad-coverage-grid .nyx-ad-field { background:#f5f5f5; border-radius:9px; padding:12px; }
+
 #nyxAnomalySection .nyx-ad-data-warning { background:#fff5dc; color:#805500; border-radius:9px; padding:12px; font-size:13px; line-height:1.6; margin:14px 0 0; }
+
 @media (max-width:800px) { #nyxAnomalySection .nyx-ad-metric-grid, #nyxAnomalySection .nyx-ad-coverage-grid { grid-template-columns:1fr; } }

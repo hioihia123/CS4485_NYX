@@ -21,6 +21,12 @@ body {
   margin-bottom: 60px;
 }
 
+.nyx-line {
+    height: 6px !important;
+    background: #24384E;
+    opacity: 1;
+}
+
 .nyx-default-txt {
     color: #FFF;
     font-family: 'Inter', sans-serif;
@@ -52,7 +58,7 @@ body {
 .nyx-login-box {
     width: 866px;
     height: 566px;
-    background: black;
+    background: url(/images/niekverlaan-smoke-376543_1920.jpg) lightgray 50% / cover no-repeat;
     justify-self: center;
     padding: 16px;
 }
@@ -132,6 +138,7 @@ body {
     height: 48px;
     aspect-ratio: 115/16;
     border-radius: 3px;
+    border: 0;
     background: rgba(15, 15, 15, 0.70);
     align-content: center;
 }
@@ -152,11 +159,12 @@ body {
     flex-direction: column;
     align-items: center;
     gap: 70px;
+    background-color: #6E90B3;
 }
 
 .landing-ad-box {
-    width: 1067px;
-    height: 396px;
+    width: 992px;
+    height: 368px;
     border-radius: 20px;
     border: 2px solid #283F57;
 /*    opacity: 0.7;*/
@@ -195,7 +203,7 @@ body {
     font-style: normal;
     font-weight: 700;
     line-height: normal;
-    margin-bottom: 16px;
+    margin-bottom: 12px;
 }
 
 .hsection-body {
@@ -205,9 +213,28 @@ body {
     background: white;
 }
 
+.prediction-subtxt {
+    color: #5A5A5A;
+    font-family: 'Trebuchet MS', sans-serif;
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: normal;
+}
+
+.stress-label {
+    color: #000;
+    font-family: helvetica, sans-serif;
+    font-size: 36px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: normal;
+    margin-bottom: 22px;
+}
+
 /* NYX monochrome theme: Bootstrap-backed account and shared controls. */
-a:not(.btn) { color: #000; }
-a:not(.btn):hover, a:not(.btn):focus { color: #000; }
+/*a:not(.btn) { color: #000; }
+a:not(.btn):hover, a:not(.btn):focus { color: #000; }*/
 .nyx-nav-txt { color: #fff !important; }
 .btn-primary, .btn-primary:hover, .btn-primary:focus, .btn-primary:active,
 .btn-primary.active, .show > .btn-primary.dropdown-toggle {

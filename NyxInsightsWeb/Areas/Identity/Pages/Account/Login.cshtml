@@ -35,8 +35,8 @@
                 </div>
 
                 @* <div class="form-check mb-3"> *@
-                <div style="position: relative; height: 22px;">
-                    <div style="position: absolute; left: 0;">
+                @* <div style="position: relative; height: 22px;"> *@
+                    <div style="">
                         <input asp-for="Input.RememberMe"
                                class="form-check-input" />
                         <label asp-for="Input.RememberMe"
@@ -45,12 +45,12 @@
                         </label>
                     </div>
 
-                    <div style="position: absolute; right: 0;">
+                    @* <div style="position: absolute; right: 0;">
                         <a asp-page="./ForgotPassword" class="nyx-default-txt">
                             Forgot your password?
                         </a>
-                    </div>
-                </div>
+                    </div> *@
+                @* </div> *@
 
                 <button class="login-btn" id="login-submit"
                         type="submit">
