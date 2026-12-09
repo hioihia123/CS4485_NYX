@@ -179,7 +179,22 @@ body {
 
 .nyx-home-body {
     margin: 90px auto 70px;
-    max-width: 1056px;
+/*    max-width: 1056px;*/
+}
+
+.nyx-home-header {
+    color: #FFF;
+    font-family: sans-serif;
+    font-size: 48px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: normal;
+}
+
+.nyx-home-sidebar {
+    background-color: #5A5A5A;
+    height: max-content;
+    width: 100px;
 }
 
 .hsection {

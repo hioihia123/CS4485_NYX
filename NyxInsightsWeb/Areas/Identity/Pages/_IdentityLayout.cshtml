@@ -69,7 +69,8 @@
                     }
                     else
                     {
-                        <a href="/Identity/Account/Logout" class="nyx-nav-txt" style="padding-right: 80px; color: white !important;">Log-out</a>
+                        @* <a href="/Identity/Account/Logout" class="nyx-nav-txt" style="padding-right: 80px; color: white !important;">Log-out</a> *@
+                        <a asp-area="auth" asp-page="Logout" class="nyx-nav-txt" style="padding-right: 80px; color: white !important;">Logout</a>
                     }
                 }
             </div>

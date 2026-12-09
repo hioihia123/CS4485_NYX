@@ -31,6 +31,13 @@ namespace NyxInsightsWeb.Controllers
             return View();
         }
 
+        [Authorize]
+        public IActionResult AdvancedMetrics()
+        {
+            bool val1 = (HttpContext.User != null) && HttpContext.User.Identity.IsAuthenticated;
+            ViewData["Auth"] = val1;
+            return View();
+        }
 
 	    [AllowAnonymous]
 	    public IActionResult Error()

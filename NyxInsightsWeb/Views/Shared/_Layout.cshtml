@@ -22,7 +22,8 @@
     <header>
         <nav class="nyx-navbar navbar navbar-expand-sm navbar-toggleable-sm navbar-light">
             <div class="container-fluid">
-                <div class="nyx-nav-txt">Nyx Insights</div>
+                <a asp-area="" asp-controller="Home" asp-action="Landing" class="nyx-nav-txt">Nyx Insights</a>
+                
                 @if (ViewBag.Auth != null)
                 {
                     @if (!ViewBag.Auth)
@@ -30,7 +31,9 @@
                         <a asp-area="" asp-controller="Home" asp-action="Index" class="nyx-nav-txt" style="padding-right: 80px;">Login</a>
                     } else
                     {
-                        <a href="/Identity/Account/Logout" class="nyx-nav-txt" style="padding-right: 80px;">Log-out</a>
+                        <a asp-area="" asp-controller="Home" asp-action="Index" style="color: white !important; text-decoration: none;">My Dashboard</a>
+                        @* <a href="/Identity/Account/Logout" class="nyx-nav-txt" style="padding-right: 80px;">Log-out</a> *@
+                        <button onclick='showModal()'>Log-out</button>
                     }
                 }
             </div>
@@ -50,5 +53,34 @@
     </footer> *@
     
     @await RenderSectionAsync("Scripts", required: false)
+
+    <div id="dynamicModal" class="modal fade" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div>Are you sure you want to log out?</div>
+                    
+                </div>
+                
+                <div class="modal-body" id="modalBody" style="display: flex; gap: 40px; align-items: center; justify-content: center;">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick='hideModal()'>
+                        <span aria-hidden="true">Cancel</span>
+                    </button>
+                    <a href="/Identity/Account/Logout" class="">Log-out</a>
+                </div>
+            </div>
+        </div>
+    </div>
 </body>
+
 </html>
+
+<script>
+    function showModal() {
+        $('#dynamicModal').modal('show');
+    }
+
+    function hideModal() {
+        $('#dynamicModal').modal('hide');
+    }
+</script>

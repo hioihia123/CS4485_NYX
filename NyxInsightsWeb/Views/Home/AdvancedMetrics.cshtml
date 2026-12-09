@@ -1,0 +1,99 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+
+<div class="nyx-home-body">
+    <section id="nyxAnomalyFull"
+             aria-labelledby="nyxAnomalyHeadingFull">
+
+        <div class="hsection-title" id="nyxAnomalyHeadingFull">Health Anomaly Advanced Breakdown</div>
+
+        <div class="nyx-card">
+            <p class="nyx-muted" id="nyxAnomalyMetaFull" aria-live="polite"></p>
+
+            <div id="nyxAnomalyContentFull"></div>
+        </div>
+
+    </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="~/js/nyx-wearable.js" asp-append-version="true"></script>
+<script src="~/js/nyx-anomaly.js" asp-append-version="true"></script>
+
+<script>
+    $(document).ready(function(){
+        
+    });
+
+    const nyxNumber = value => typeof value === "number" && Number.isFinite(value) ? value : null;
+    const nyxFormat = (value, decimals = 0, suffix = "") =>
+        nyxNumber(value) === null ? "N/A" : value.toLocaleString(undefined, {
+            minimumFractionDigits: decimals, maximumFractionDigits: decimals
+        }) + suffix;
+    const nyxVerified = row => typeof row?.measurementDate === "string" &&
+        /^\d{4}-\d{2}-\d{2}$/.test(row.measurementDate) &&
+        typeof row.modelVersion === "string" && !!row.modelVersion &&
+        nyxNumber(row.stressScore) !== null && row.stressScore >= 1 && row.stressScore <= 5 &&
+        nyxNumber(row.sleepEfficiencyNextNight) !== null && row.sleepEfficiencyNextNight >= 0 && row.sleepEfficiencyNextNight <= 100;
+    
+        function nyxRestoreAnomaly(row) {
+        const section = document.getElementById("nyxAnomalyFull");
+        if (!nyxVerified(row) || !row.anomalyDetectionJson ||
+            typeof window.renderAnomalyDetection !== "function") return;
+        try {
+            window.renderAnomalyDetection({
+                model_version: row.modelVersion,
+                predictions: {stress_score: row.stressScore, sleep_efficiency_next_night: row.sleepEfficiencyNextNight},
+                anomaly_detection: JSON.parse(row.anomalyDetectionJson),
+                input_summary: row.inputSummaryJson ? JSON.parse(row.inputSummaryJson) : null,
+                selected_inputs: row.selectedInputsJson ? JSON.parse(row.selectedInputsJson) : null
+            }, {source: row.inputSource, date: row.measurementDate});
+        } catch (_) {
+            console.log("error thrown");
+        }
+    }
+
+    let nyxHistoryRequest = 0;
+    async function loadHistory() {
+        const request = ++nyxHistoryRequest;
+        // const status = document.getElementById("historyStatus");
+        // const wrap = document.getElementById("historyTableWrap");
+        // const body = document.getElementById("historyBody");
+        // status.textContent = "Loading prediction history...";
+        try {
+            const response = await fetch("/api/predictions/history", {
+                credentials: "same-origin", cache: "no-store", headers: {Accept: "application/json"}
+            });
+            if (!response.ok || response.redirected) throw new Error("History request failed");
+            const history = await response.json();
+            if (!Array.isArray(history)) throw new Error("Unexpected history format");
+            if (request !== nyxHistoryRequest) return;
+            // body.replaceChildren();
+            if (!history.length) {
+                // status.textContent = "No saved predictions yet.";
+                // wrap.hidden = true;
+                // trendsSection.style.display = "none";
+                // destroyCharts();
+                nyxRestoreAnomaly(null);
+                return;
+            }
+            // status.textContent = `${history.length} saved prediction(s). Unknown records are kept but excluded from the dated V16 charts.`;
+            // wrap.hidden = false;
+            
+            nyxRestoreAnomaly(history[0]);
+            // renderTrendCharts(history);
+        } catch (_) {
+            if (request !== nyxHistoryRequest) return;
+            // status.textContent = "Could not load prediction history. Refresh to retry.";
+            // wrap.hidden = true;
+            // trendsSection.style.display = "none";
+            // destroyCharts();
+            // Keep any immediately rendered successful prediction visible.
+        }
+    }
+
+    loadHistory();
+</script>

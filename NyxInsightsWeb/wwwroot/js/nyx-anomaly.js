@@ -25,6 +25,9 @@
     function badge(parent, state, label) {
         parent.append(el('p', 'nyx-ad-status nyx-ad-' + state, label));
     }
+    function badgeS(parent, state, label) {
+        parent.append(el('p', 'nyx-ad-status-big nyx-ad-' + state, label));
+    }
     function gauge(parent, c, threshold) {
         if (c?.available !== true || !finite(c.z_score) || !finite(threshold) || threshold <= 0) return;
         const extent = Math.max(4, 2 * threshold, Math.ceil(Math.abs(c.z_score)));
@@ -78,9 +81,27 @@
         else if (!available.length || available.some(c => c.is_anomaly !== false)) badge(card, 'unknown', 'Anomaly status unavailable');
         else if (available.length === 1) badge(card, 'normal', 'No anomaly in available comparison; other comparison unavailable');
         else badge(card, 'normal', 'No anomaly flagged in either comparison');
-        const opts = {suffix, daysLabel, threshold:a.threshold, window:a.personal_window_days, minimum:a.personal_min_days};
-        comparison(card, 'Personal comparison', personal, {...opts, personal:true});
+        const opts = { suffix, daysLabel, threshold: a.threshold, window: a.personal_window_days, minimum: a.personal_min_days };
+        comparison(card, 'Personal comparison', personal, { ...opts, personal: true });
         comparison(card, 'Population comparison', population, {...opts, personal:false});
+        root.append(card);
+    }
+    function metricCardSimp(root, a, prediction, key, title, suffix) {
+        const m = a[key];
+        const card = el('article', 'nyx-ad-metric');
+        card.append(el('div', 'hsection-head', title), el('p', 'nyx-score-value', fmt(m?.predicted_value ?? prediction?.predictions?.[key], suffix)));
+        const personal = m?.personal_7day, population = m?.population;
+        const available = [personal, population].filter(c => c?.available === true);
+        if (m?.is_anomaly === true || available.some(c => c.is_anomaly === true)) badgeS(card, 'alert', 'Anomaly flagged in at least one comparison');
+        else if (!available.length || available.some(c => c.is_anomaly !== false)) badgeS(card, 'unknown', 'Anomaly status unavailable');
+        else if (available.length === 1) {
+            if (personal?.available !== true)
+                badgeS(card, 'normal', 'Within expected range for the average human being.');
+            else if (population?.available !== true)
+                badgeS(card, 'normal', 'Within expected personal range.');
+        }
+        else badgeS(card, 'normal', 'Within expected range for both personal history and the average human.');
+
         root.append(card);
     }
     function coverage(root, prediction) {
@@ -102,7 +123,8 @@
         }
         root.append(section);
     }
-    window.renderAnomalyDetection = function (prediction, context = {}) {
+
+    window.renderAnomalySimplified = function (prediction, context = {}) {
         const section = document.getElementById('nyxAnomalySection');
         const root = document.getElementById('nyxAnomalyContent');
         const meta = document.getElementById('nyxAnomalyMeta');
@@ -113,8 +135,27 @@
         if (!a || typeof a !== 'object') badge(root, 'unknown', 'No structured anomaly results were returned by the prediction service.');
         else {
             const grid = el('div', 'nyx-ad-metric-grid');
-            metricCard(grid, a, prediction, 'stress_score', 'Predicted stress', '', 'Historical surveys');
-            metricCard(grid, a, prediction, 'sleep_efficiency_next_night', 'Predicted next-night sleep efficiency', '%', 'Historical sleep records');
+            metricCardSimp(grid, a, prediction, 'stress_score', 'Latest Stress Score', ' / 5');
+            metricCardSimp(grid, a, prediction, 'sleep_efficiency_next_night', 'Latest Sleep Efficiency', '%');
+            root.append(grid);
+        }
+        //coverage(root, prediction);
+        section.hidden = false;
+    };
+
+    window.renderAnomalyDetection = function (prediction, context = {}) {
+        const section = document.getElementById('nyxAnomalyFull');
+        const root = document.getElementById('nyxAnomalyContentFull');
+        const meta = document.getElementById('nyxAnomalyMetaFull');
+        if (!section || !root || !meta) return;
+        root.replaceChildren();
+        meta.textContent = ['Last successful prediction', context.source, context.date, prediction?.model_version ? 'Model ' + prediction.model_version : null].filter(Boolean).join(' · ');
+        const a = prediction?.anomaly_detection;
+        if (!a || typeof a !== 'object') badge(root, 'unknown', 'No structured anomaly results were returned by the prediction service.');
+        else {
+            const grid = el('div', 'nyx-ad-metric-grid');
+            metricCard(grid, a, prediction, 'stress_score', 'Most Recent Stress Prediction', '', 'Historical surveys');
+            metricCard(grid, a, prediction, 'sleep_efficiency_next_night', 'Most Recent Sleep Prediction', '%', 'Historical sleep records');
             root.append(grid);
         }
         coverage(root, prediction);

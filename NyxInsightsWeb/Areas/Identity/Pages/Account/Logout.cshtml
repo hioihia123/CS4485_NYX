@@ -1,0 +1,32 @@
+﻿@page
+
+@using Microsoft.AspNetCore.Identity
+
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@inject SignInManager<IdentityUser> _sm
+
+@functions {
+
+    public async Task<IActionResult> OnPostAsync()
+    {
+
+        await _sm.SignOutAsync();
+
+        return LocalRedirect("~/");
+    }
+
+}
+
+<form id="logoutform" method="post">
+
+    <button type="submit">You will be redirected in a moment. If not, click here.</button>
+
+</form>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script>
+    $(document).ready(function(){
+        $("#logoutform").submit();
+    });
+</script>
