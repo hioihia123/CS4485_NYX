@@ -10,7 +10,7 @@ Faculty supervisor: Hao Zhou.
 - Repository: <https://github.com/hioihia123/CS4485_NYX>
 - Web application branch: `feature/final-nyx-integration`
 - Model source and trained bundle branch: `anomaly-detection-final`
-- Hosted application: <https://nyx-insights.fun> (availability depends on the team maintaining its cloud services)
+- Hosted application: <https://nyx-insights.fun>
 
 ## 1. Source versions and architecture
 
