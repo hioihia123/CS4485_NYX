@@ -4,18 +4,39 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - NyxInsightsWeb</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/StressSleep.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/NyxInsightsWeb.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/GoogleHealth.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/nyx-anomaly.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/nyx-wearable.css" asp-append-version="true" />
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
 </head>
-<body style="background: lightgrey;">
+<body style="background: #202D3A;">
     <header>
         <nav class="nyx-navbar navbar navbar-expand-sm navbar-toggleable-sm navbar-light">
             <div class="container-fluid">
-                <a class="nyx-nav-txt" asp-area="" asp-controller="Home" asp-action="Index">Nyx Insights</a>
+                <a asp-area="" asp-controller="Home" asp-action="Landing" class="nyx-nav-txt" style="margin-left: 60px;">Nyx Insights</a>
+                
+                @if (ViewBag.Auth != null)
+                {
+                    @if (!ViewBag.Auth)
+                    {
+                        <a asp-area="" asp-controller="Home" asp-action="Index" class="nyx-nav-txt" style="padding-right: 80px;">Login</a>
+                    } else
+                    {
+                        <div style="display: flex; gap: 60px; margin-right: 60px;">
+                            <a asp-area="" asp-controller="Home" asp-action="Index" style="color: white !important; text-decoration: none;">My Dashboard</a>
+                            <button onclick='showModal()' class="logout-btn">Log-out</button>
+                        </div>
+                    }
+                }
             </div>
         </nav>
     </header>
@@ -26,13 +47,41 @@
     </div> *@
     @RenderBody()
 
-    <footer class="border-top footer text-muted">
+    @* <footer class="border-top footer text-muted">
         <div class="container">
             &copy; 2026 - NyxInsights
-            @* - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a> *@
         </div>
-    </footer>
+    </footer> *@
     
     @await RenderSectionAsync("Scripts", required: false)
+
+    <div id="dynamicModal" class="modal fade" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content" style="padding-top: 15px; width: 300px;">
+                <div class="modal-header" style="justify-content: center;">
+                    <div>Are you sure you want to log out?</div>
+                    
+                </div>
+                
+                <div class="modal-body" id="modalBody" style="display: flex; gap: 40px; align-items: center; justify-content: center;">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick='hideModal()'>
+                        <span aria-hidden="true">Cancel</span>
+                    </button>
+                    <a href="/Identity/Account/Logout" class="">Log-out</a>
+                </div>
+            </div>
+        </div>
+    </div>
 </body>
+
 </html>
+
+<script>
+    function showModal() {
+        $('#dynamicModal').modal('show');
+    }
+
+    function hideModal() {
+        $('#dynamicModal').modal('hide');
+    }
+</script>

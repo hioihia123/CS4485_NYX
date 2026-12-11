@@ -1,0 +1,32 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+    
+}
+
+<div class="landing">
+    
+    <div class="landing-ad-box">
+        <div class="nyx-default-txt" style="font-size: 36px;">Sleep advice, personalized for</div>
+        <div class="nyx-default-txt" style="font-size: 64px;">Your Needs</div>
+    </div>
+
+    
+    <div style="margin-bottom: 120px; display: flex; flex-direction: column; align-items: center;">
+        @if (ViewBag.Auth != null)
+        {
+            if (!ViewBag.Auth)
+            {
+                <div class="nyx-default-txt" style="display: flex; gap: 4px;">
+                    <div>Struggling with sleep?</div>
+                    <a href="/Auth/Register">Sign up</a>
+                    <div>for an account with Nyx Insights, connect your</div>
+                </div>
+                <div class="nyx-default-txt">Fitbit, and get personalized advice based on your health data.</div>
+            }
+        }
+    </div>
+    
+</div>
+
