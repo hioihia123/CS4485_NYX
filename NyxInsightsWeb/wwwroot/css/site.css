@@ -153,6 +153,14 @@ body {
     line-height: normal;
 }
 
+.logout-btn {
+    color: #FFF;
+    background: none;
+    border: 0;
+    font-size: 16px;
+    font-family: sans-serif;
+}
+
 .landing {
     padding-top: 130px;
     display: flex;
@@ -179,7 +187,7 @@ body {
 
 .nyx-home-body {
     margin: 90px auto 70px;
-/*    max-width: 1056px;*/
+    max-width: 1056px;
 }
 
 .nyx-home-header {
@@ -189,6 +197,27 @@ body {
     font-style: normal;
     font-weight: 700;
     line-height: normal;
+}
+
+.nyx-home-subhead {
+    color: lightgray;
+    font-size: 24px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: normal;
+    margin-top: 40px;
+    margin-bottom: 12px;
+    font-family: sans-serif;
+}
+
+.nyx-jump-to {
+    color: #FFF;
+    font-family: 'Inter', sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 18px;
+    text-decoration: underline;
+    margin: 32px 0;
 }
 
 .nyx-home-sidebar {

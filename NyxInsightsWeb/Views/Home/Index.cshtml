@@ -5,8 +5,11 @@
 
 <div class="nyx-home-body" style="display: flex; flex-direction: column; gap: 80px;">
     <div>
-        <div class="hsection-title">Welcome to Nyx Insights</div>
-        <div class="hsection-head">Placeholder</div>
+        <div class="nyx-home-header">Welcome to Nyx Insights</div>
+        <div class="nyx-jump-to" onclick="generateScroll()">Generate Today's Predictions</div>
+        <div class="nyx-home-subhead">
+            We take your health data and generate predictions of how much stress your body is under and how optimal your sleep is.
+        </div>
     </div>
 
     <section id="nyxAnomalySection" hidden
@@ -22,6 +25,27 @@
             <a asp-area="" asp-controller="Home" asp-action="AdvancedMetrics" class="nyx-muted">Advanced health anomaly metrics</a>
         </div>
 
+        <div class="nyx-card">
+            <div class="nyx-ad-metric-grid">
+                <div class="nyx-ad-metric">
+                    <div class="hsection-head">What is a Stress Score?</div>
+                    <div class="">Your stress score is a representation of your body's physical stress, or how much strain it is under. We calculate your stress score using various factors from your health data history and we use our machine learning models to constantly refine this calculation to better suit your personal health.</div>
+                    <div style="margin-top: 12px;">1 - Well Rested</div>
+                    <div>2 - Calm</div>
+                    <div>3 - Average</div>
+                    <div>4 - Strained</div>
+                    <div>5 - Anxious</div>
+                    <div style="margin-top: 12px;">We include stress scores in our predictions to help you to better understand how the strain your body is under will affect your ability to get a good night's rest.</div>
+                </div>
+                <div class="nyx-ad-metric">
+                    <div class="hsection-head">What is Sleep Efficiency?</div>
+                    <div>For Nyx Insights, it's a percentage predicting how much sleep you’ll be able to get tonight, from none to a full night’s rest.</div>
+                    <div>It's also a Fitbit metric! Check your Fitbit app if you ever need to check your real sleep efficiency.</div>
+                    <div>Fitbit measures the actual sleep efficiency you get in a night, while we aim to give you pre-emptive predictions.</div>
+                    <div style="margin-top: 12px;">We include sleep efficiency in our predictions because we want you to get the most of your nights and get some proper sleep. If you are projected to have a very poor sleep efficiency, we want you to know and be able to find solutions that work for you.</div>
+                </div>
+            </div>
+        </div>
 
     </section>
 
@@ -217,7 +241,7 @@
 
     </section>
 
-    <div>
+    <div id="generateSection">
         <div class="hsection-title">Generate a Prediction</div>
 
         <div class="nyx-input-tabs" role="tablist" aria-label="Health input method">
@@ -247,7 +271,7 @@
                     WARNING: Not all Nyx Insights features are compatible with manual inputs. For the full experience, sync your Google Health account.
                 </div>
 
-                <div class="nyx-section-title">
+                @* <div class="nyx-section-title">
                     Prediction Date
                 </div>
 
@@ -259,11 +283,11 @@
                                type="date"
                                required />
                     </div>
-                </div>
-                @* <input id="manualPredictionDate"
+                </div> *@
+                <input id="manualPredictionDate"
                        name="date"
                        type="date"
-                       required hidden /> *@
+                       required hidden />
 
                 <div class="nyx-section-title">
                     Heart Rate & Wellness
@@ -626,13 +650,9 @@
 
                     <div class="nyx-sync-date">
                         <label for="surveyStressScore">
-                            Rate how stressed you are mentally on a scale of 1-5
+                            Rate how stressed you are mentally on a scale of 1-5, where 1 means you have no worries at all and 5 means you are in a state of high mental distress.
                         </label>
-                        <div>1 - Well Rested</div>
-                        <div>2 - Calm</div>
-                        <div>3 - Average</div>
-                        <div>4 - Strained</div>
-                        <div>5 - Anxious</div>
+                        
                         <div>This helps our model be more accurate. How stressed you are mentally can affect your body's physical stress.</div>
 
                         <input id="surveyStressScore"
@@ -878,6 +898,14 @@
     $(document).ready(function(){
         selectHealthInput("google");
     });
+
+    function generateScroll() {
+        const genSection = document.getElementById("generateSection");
+        genSection.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    }
 
     function selectHealthInput(mode) {
         const googleSelected = mode === "google";
