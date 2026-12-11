@@ -106,25 +106,13 @@ Nyx_New_Model_V16_Latest/
 
 ## 3. Hardware and software requirements
 
-| Requirement | Version / purpose |
-|---|---|
-| Computer | Windows, macOS or Linux with supported .NET and Python runtimes |
-| Web browser | Current Chrome, Edge, Firefox or Safari; JavaScript and cookies enabled |
-| Git | Clone the two source branches |
-| .NET SDK | 8.0.426 (root `global.json`, latest patch roll-forward) |
-| ASP.NET Core | .NET 8 |
-| PostgreSQL | Reachable PostgreSQL instance; PostgreSQL 16 is a suggested development option, not the verified production server version |
-| EF Core CLI | 8.0.31 recommended, matching EF Core Design package |
-| Python | 3.14, as specified by the model setup and Dockerfile |
-| scikit-learn | 1.8.0, as pinned by the model Dockerfile |
-| pandas | 3.0.6, as pinned by model requirements |
-| Other model packages | NumPy, SciPy, joblib, threadpoolctl; not pinned in the inspected requirements |
-| FastAPI and Uvicorn | Required for the local compatibility wrapper; choose and record working versions |
-| Azure CLI | Required for local Azure CLI-based Foundry authentication; optional for model-only testing |
-| Google Cloud project | Google Health API enabled, OAuth web client configured; required only for wearable mode |
-| Microsoft Foundry project | Deployed OpenAI model and configured agent, with authorized Azure identity; required for AI explanations |
-| Fitbit device | Optional for manual entry and model-only tests; compatible device/account with synchronized data for live wearable mode |
-| Internet | Required for Google Health, hosted predictor, cloud database, and Foundry |
+- Windows, macOS or Linux; Git and a modern web browser.
+- .NET SDK 8.0.426, ASP.NET Core 8, EF Core 8.0.31 and Npgsql 8.0.11 (NuGet dependencies are in the `.csproj`).
+- PostgreSQL (version 16 is suitable for local development).
+- Python 3.14, scikit-learn 1.8.0, pandas 3.0.6, NumPy, SciPy, joblib and threadpoolctl.
+- Fitbit device and Google Health account for wearable synchronization (optional for manual entry).
+- Azure CLI and authorized Microsoft Foundry access for AI explanations.
+- Internet access for cloud services. No GPU is required.
 
 Key NuGet dependencies (automatically restored by `dotnet restore`):
 
