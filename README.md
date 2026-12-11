@@ -130,7 +130,7 @@ Key NuGet dependencies (automatically restored by `dotnet restore`):
 
 The full dependency list is in `NyxInsightsWeb.csproj`. No Node.js build is necessary for the Razor application. No GPU is required by the final regression architecture; available RAM and CPU affect retraining time. Exact production PostgreSQL, Foundry model deployment, and complete Python dependency versions must be recorded separately by the team.
 
-## 3. Installation and Setup
+## 4. Installation and Setup
 
 ### Clone the repository
 
@@ -193,7 +193,7 @@ dotnet user-secrets set 'Foundry:AgentName' 'YOUR_AGENT_NAME'
 
 Keep credentials in user secrets, not GitHub. For Azure deployment, use the same configuration keys with `__` in place of `:` and the production Google callback (`https://nyx-insights.fun/googlehealth/callback`).
 
-## 4. How to Run
+## 5. How to Run
 
 From `nyx-web/NyxInsightsWeb`:
 
@@ -209,7 +209,7 @@ Open https://localhost:7135, register and log in.
 
 The dashboard displays predicted stress (1–5), next-night sleep efficiency (0–100%), anomaly comparisons, AI explanations when configured, and saved prediction history.
 
-## 5. Testing and Reproduction
+## 6. Testing and Reproduction
 
 ### Model testing
 
@@ -293,7 +293,7 @@ Expect HTTP 200 with `predictions` and `anomaly_detection`. Set the web app's `N
 | Less than 3 days of personal history | Personal comparison unavailable; population comparison still works |
 | Foundry configured with authorized identity | AI explanation appears |
 
-## 6. Known Issues and Limitations
+## 7. Known Issues and Limitations
 
 - Google Health requires consent, compatible Fitbit data and valid OAuth tokens. Some measurements may be missing.
 - Personal anomaly comparisons require at least three valid days in a seven-day window. Anomalies use an absolute z-score of at least 2.
