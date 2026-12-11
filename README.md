@@ -6,7 +6,6 @@ Senior Design Capstone · The University of Texas at Dallas · Fall 2026
 Team: Victor Nguyen Phung, Ryan Larrison, Sreenidhi Gowri Sridhar, Jaya Vardhini Akurathi, Jesus Mercado, and Hosanna Pyles.  
 Faculty supervisor: Hao Zhou.
 
-NYX Insights is a cloud-based wellness application that converts wearable or manually entered health measurements into estimated current-day stress (1–5), predicted next-night sleep efficiency (0–100%), personal and population anomaly comparisons, and natural-language AI explanations. It is an experimental wellness tool, not a clinical diagnostic system.
 
 - Repository: <https://github.com/hioihia123/CS4485_NYX>
 - Web application branch: `feature/final-nyx-integration`
@@ -15,14 +14,11 @@ NYX Insights is a cloud-based wellness application that converts wearable or man
 
 ## 1. Source versions and architecture
 
-This guide documents the following inspected source revisions. Pin these commits to reproduce the reviewed implementation rather than relying on changing branch heads.
-
 | Component | Branch | Commit |
 |---|---|---|
 | Web application | `feature/final-nyx-integration` | `cef7525d6288c9567a32e591ac1bc03d70b4fb99` |
 | V16 model and anomaly detection | `anomaly-detection-final` | `5b11ff8ed67dca2fff2ee02e9c6a07b39e1511cb` |
 
-The web branch includes the merged refined LLM prompt and final interface changes. **The model source, trained artifacts and cleaned training data are on a separate branch**, not in the web checkout. Both branches are needed for a reproducible source submission.
 
 ```mermaid
 flowchart TD
@@ -107,8 +103,6 @@ Nyx_New_Model_V16_Latest/
     ├── sleep_model.pkl
     └── metadata.json                 # Feature lists, population statistics, metrics
 ```
-
-The model branch does not include the deployed FastAPI wrapper. Section 5 supplies a compatible local reproduction wrapper. It is not claimed to be the original deployed wrapper; include that original deployment source and its dependency lock in the submission if available.
 
 ## 3. Hardware and software requirements
 
