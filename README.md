@@ -302,4 +302,3 @@ Expect HTTP 200 with `predictions` and `anomaly_detection`. Set the web app's `N
 - Local and production apps may use different token encryption keys. Use a separate development account and database.
 - The cloud services require access and may incur costs. The local API wrapper is a reproduction aid, not the original deployed source. Exact dependency versions and raw-to-clean data preparation are not fully documented.
 
-The reported metrics and test expectations come from the submitted model files. A fresh installation and full retraining have not been independently verified for this guide.
